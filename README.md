@@ -182,6 +182,7 @@ journalctl -u mika.service -f
 - **Visión en vivo**: *"Mika, mirá mi stream"* (`watch_stream`) o *"Mika, mirá mi cámara"* (`watch_camera`).
 - **Emisión GoLive**: *"Mika, streameá `<URL de YouTube o M3U8>`"* / *"Mika, frená el stream"*.
 - **Galería por DM**: Enviándole imágenes por mensaje directo quedan guardadas en `data/images/manifest.json` para que pueda reutilizarlas en el chat.
+- **Mini-juegos sociales (voz y chat, sin apuestas)**: *"Mika, juguemos una trivia"*, *"piedra papel o tijera"*, *"ahorcado"*, *"tirá 2d6"*, *"verdad o reto"* o *"ruleta entre pizza, sushi y tacos"*.
 - **ASMR**: Colocá archivos `.mp3`/`.ogg`/`.wav` en `data/asmr/` y pedile *"Mika, poné ASMR"*.
 
 ---

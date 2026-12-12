@@ -252,6 +252,23 @@ class CompanionOrchestrator:
                 if self.on_get_voice_context:
                     tool_notes.append(await self.on_get_voice_context(guild_id))
 
+            elif name == "play_game":
+                from mika.games.engine import game_engine
+
+                g = str(args.get("game") or "").strip().lower()
+                act = str(args.get("action") or "start").strip().lower()
+                inp = str(args.get("input_text") or "").strip()
+                actions_executed.append(f"play_game:{g}")
+                game_res = game_engine.play(
+                    channel_key=channel_key,
+                    player_name=speaker_name,
+                    game=g,
+                    action=act,
+                    input_text=inp,
+                    voice_members=voice_members,
+                )
+                tool_notes.append(game_res)
+
         final_raw_text = reply.text
 
         # Second synthesis pass when vision images or query tools need commentary

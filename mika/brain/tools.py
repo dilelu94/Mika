@@ -220,4 +220,32 @@ COMPANION_TOOLS: list[dict[str, Any]] = [
             "properties": {},
         },
     },
+    {
+        "name": "play_game",
+        "description": (
+            "Inicia o avanza un mini-juego social por voz o chat (sin apuestas ni economía): "
+            "'trivia' (preguntas), 'ppt' (piedra papel o tijera), 'ahorcado' (adivinar palabra), "
+            "'dados' (ej. '1d20' o '2d6'), 'verdad_o_reto', 'ruleta_decision' (elige entre opciones o gente en voz), "
+            "o 'puntaje' (ver puntos de la sesión)."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "game": {
+                    "type": "STRING",
+                    "enum": ["trivia", "ppt", "ahorcado", "dados", "verdad_o_reto", "ruleta_decision", "puntaje"],
+                },
+                "action": {
+                    "type": "STRING",
+                    "enum": ["start", "answer", "guess", "skip"],
+                    "description": "Acción dentro del juego (default 'start').",
+                },
+                "input_text": {
+                    "type": "STRING",
+                    "description": "Respuesta, jugada ('piedra'), letra, dados ('2d6'), 'verdad'/'reto', u opciones separadas por coma.",
+                },
+            },
+            "required": ["game"],
+        },
+    },
 ]
