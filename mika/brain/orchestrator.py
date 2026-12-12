@@ -115,10 +115,17 @@ class CompanionOrchestrator:
             except Exception as e:
                 log.debug("Voice context hook failed: %s", e)
 
+        from mika.golive.backgrounds import list_backgrounds
+
+        avail_chars = ", ".join(self.personas.list_personas())
+        avail_bgs = ", ".join(b["id"] for b in list_backgrounds())
+
         active_users = list(set(([speaker_name] + (voice_members or []))))
         volatile_parts = [
             format_datetime_block(),
             get_mood_block(),
+            f"[PERSONAJES DISPONIBLES: {avail_chars}]",
+            f"[FONDOS DISPONIBLES: {avail_bgs}]",
             self.memory.render_for_prompt(persona.id, active_users=active_users),
         ]
         if voice_ctx:
@@ -151,11 +158,13 @@ class CompanionOrchestrator:
 
             if name == "switch_persona":
                 target = str(args.get("persona") or "").strip().lower()
-                if target in ("mika", "indio"):
+                try:
                     persona = self.personas.switch(target)
-                    actions_executed.append(f"switch_persona:{target}")
+                    actions_executed.append(f"switch_persona:{persona.id}")
                     if self.on_persona_switched:
-                        await self.on_persona_switched(target, guild_id)
+                        await self.on_persona_switched(persona.id, guild_id)
+                except ValueError as e:
+                    tool_notes.append(str(e))
 
             elif name == "camera_control":
                 action = str(args.get("action") or "status").strip().lower()

@@ -237,42 +237,61 @@ INDIO_PROMPT_FILE=prompts/mi_version_masculina.md
 
 ---
 
-## Cambiar el Avatar y los Fondos
+## Selector de Personajes (Extensible)
 
-M.I.K.A. soporta tres formas de cambiar el avatar de la cámara:
+M.I.K.A. descubre automáticamente todos los personajes definidos en `characters/*.json`. Trae dos incluidos ([characters/mika.json](characters/mika.json) y [characters/indio.json](characters/indio.json)) y podés agregar cuantos quieras sin tocar código Python:
 
-### 1. Cambiar el fondo dinámico (sin tocar el avatar)
-El atlas de Mika (`data/camera/mika_garabato.npz`) guarda el personaje recortado con máscara alfa (`fg_mask`), por lo que podés cambiar el fondo detrás de ella en cualquier momento:
-- **Por `.env`** (fondo por defecto al iniciar):
-  ```env
-  # Imagen en assets/camera/backgrounds/ o ruta absoluta
-  CAMERA_BACKGROUND=assets/camera/backgrounds/bedroom.jpg
-  # O un color sólido hex:
-  # CAMERA_BACKGROUND=#1a1b26
-  # O degradado oscuro integrado:
-  # CAMERA_BACKGROUND=gradient
-  ```
-- **En vivo por voz o chat**: *"Mika, cambiá el fondo a #1a1b26"*, *"Mika, poné el fondo gradient"*, o agregá cualquier JPG/PNG en `assets/camera/backgrounds/` y pedile *"Mika, poné el fondo oficina.jpg"*.
-- **Por API HTTP**: `POST /camera` con `{"guild_id": ..., "action": "set_background", "background": "oficina.jpg"}`.
-
-### 2. Reemplazar el avatar de Mika por otro personaje (con lip-sync y fondo dinámico)
-Para crear tu propio avatar compatible con lip-sync, parpadeo, emociones y fondo transparente:
-1. Prepará un directorio con las imágenes **exactamente alineadas** (misma pose, escala y encuadre 16:9) con estos prefijos de nombre:
-   - `mika_base_neutral.*` (base boca cerrada)
-   - `mika_base_feliz.*`, `mika_base_enojado.*`, `mika_base_triste.*`, `mika_base_sassy.*` (expresiones con boca cerrada)
-   - `mika_base_blink.*` (ojos cerrados para el parpadeo)
-   - `mika_mouth_med.*`, `mika_mouth_wide.*`, `mika_mouth_o.*`, `mika_mouth_teeth.*` (4 bocas abiertas sobre la pose neutral)
-   - `mika_chroma_mask.*` (misma pose sobre fondo verde sólido `#00FF00` para extraer la transparencia `fg_mask`)
-2. Compilá el nuevo atlas y los PNGs RGBA sin fondo ejecutando:
-   ```bash
-   python scripts/build_mika_atlas.py --src /ruta/a/tus/imagenes --repo .
+1. Creá un archivo `characters/<id>.json` (ej. `characters/hana.json`):
+   ```json
+   {
+     "id": "hana",
+     "display_name": "Hana",
+     "gender": "female",
+     "description": "Streamer gamer energética.",
+     "prompt_file": "prompts/hana.md",
+     "voice": "Rebeca",
+     "piper_voice": "data/piper_voices/es_AR-daniela-high.onnx",
+     "use_indio_mic_filter": false,
+     "wake_words": ["hana", "che hana"],
+     "wake_onnx_path": "",
+     "default_camera_model": "garabato",
+     "garabato_atlas_path": "data/camera/hana_garabato.npz",
+     "video_atlas_path": "",
+     "default_background": "auto",
+     "enable_svea": false
+   }
    ```
-   El script detecta automáticamente las cajas de ojos y boca, guarda los PNGs transparentes en `assets/camera/mika_src/` y genera `data/camera/mika_garabato.npz`.
-3. Si querés mantener varios avatares en `data/camera/` y alternarlos sin sobrescribir, apuntá `MIKA_CAMERA_ATLAS=data/camera/otro_avatar.npz` en `.env`.
+2. Creá su personalidad en `prompts/hana.md` (con recarga en caliente).
+3. Cambiá a tu personaje en vivo por voz/chat (*"Mika, cambiate a Hana"*), desde el **Selector Web** (`http://127.0.0.1:8081/`) o por `POST /persona`.
 
-### 3. Cambiar entre modelos de avatar (Garabato vs Video LivePortrait)
-- Para el modo masculino (`indio`), podés usar el atlas cartoon (`INDIO_CAMERA_MODEL=garabato` → `data/camera/indio_garabato.npz`) o el modelo realista con loops LivePortrait (`INDIO_CAMERA_MODEL=video` → `data/camera/indio_video.npz` + `indio_video_loop*.mp4`), y conmutarlos en vivo diciendo *"poné la cámara video"* o *"poné la cámara garabato"*.
-- También podés agregar `prompts/` y nuevos `.npz` siguiendo el mismo formato para cualquier personaje.
+---
+
+## Selector Dinámico de Fondos por Ocasión
+
+El atlas de Mika (`data/camera/mika_garabato.npz`) guarda el personaje recortado sin fondo (`fg_mask`) y compone el fondo en vivo.
+
+### Fondos incluidos (`assets/camera/backgrounds/`)
+| Fondo | Cuándo se elige en modo `auto` |
+| :--- | :--- |
+| `morning_cafe.jpg` | Mañanas (`06:00`–`12:59`) |
+| `sunset_rooftop.jpg` | Atardecer (`17:00`–`20:59`) o día especial `super_inspirada` |
+| `bedroom_night.jpg` | Tardes y noches tranquilas (lunes a jueves) |
+| `cyberpunk_neon.jpg` | Viernes/sábado a la noche o día especial `super_competitiva` |
+| `rainy_window.jpg` | Domingos a la noche o emoción `triste` |
+| `drama_stage.jpg` | Día especial `super_dramatica` |
+| `cozy_sleepy.jpg` | Madrugada (`02:00`–`05:59`) o día especial `super_dormir` |
+
+Podés agregar cualquier imagen `.jpg`/`.png`/`.webp` en `assets/camera/backgrounds/` y aparecerá automáticamente en el selector.
+
+### Cómo cambiar el fondo o el avatar
+- **Selector Web local**: abrí `http://127.0.0.1:8081/` en tu navegador para elegir personaje, ver miniaturas de todos los fondos, activar `auto` o elegir un color `#hex` en 1 clic.
+- **Por `.env`**: `CAMERA_BACKGROUND=auto` (default), o un nombre (`cyberpunk_neon`, `morning_cafe`, `gradient`, `#1a1b26`).
+- **En vivo por voz o chat**: *"Mika, poné el fondo cyberpunk_neon"*, *"Mika, poné el fondo en automático"* o *"Mika, cambiá el fondo a #1a1b26"*.
+- **Crear tu propio avatar con lip-sync**: colocá tus imágenes alineadas (`mika_base_neutral`, expresiones, `blink`, bocas y `mika_chroma_mask` sobre `#00FF00`) y corré:
+  ```bash
+  python scripts/build_mika_atlas.py --src /ruta/a/tus/imagenes --repo .
+  ```
+- **Modelos Garabato vs Video LivePortrait**: en personajes que tengan ambos atlas (como `indio`), podés alternar en vivo entre `garabato` y `video`.
 
 ---
 

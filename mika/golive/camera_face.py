@@ -71,8 +71,16 @@ def normalize_emotion(value: object) -> str:
 
 
 def _make_background_bgr(bg_spec: str, width: int, height: int) -> np.ndarray:
-    """Build a (H, W, 3) BGR background frame from an image path, hex color, or 'gradient'."""
+    """Build a (H, W, 3) BGR background frame from 'auto', stem/image path, #hex, or 'gradient'."""
     spec = (bg_spec or "").strip()
+    if not spec or spec.lower() == "auto" or (not spec.startswith("#") and spec.lower() != "gradient" and not os.path.isfile(spec)):
+        try:
+            from mika.golive.backgrounds import resolve_background_spec
+
+            spec = resolve_background_spec(spec or "auto")
+        except Exception:
+            pass
+
     if spec.startswith("#") and len(spec) in (4, 7):
         hx = spec[1:]
         if len(hx) == 3:
@@ -123,23 +131,28 @@ def atlas_path(persona_id: Optional[str] = None, model: Optional[str] = None) ->
     pid = (persona_id or os.environ.get("COMPANION_PERSONA", "mika")).strip().lower()
     mdl = (model or os.environ.get("CAMERA_FACE_MODEL", "")).strip().lower()
 
-    if pid == "mika":
-        mika_env = os.environ.get("MIKA_CAMERA_ATLAS", "").strip()
-        if mika_env:
-            p = mika_env if os.path.isabs(mika_env) else os.path.join(_REPO_ROOT, mika_env)
-            if os.path.isfile(p):
-                return p
-        return DEFAULT_MIKA_ATLAS_PATH
+    # Check extensible character registry first
+    try:
+        from mika.brain.personas import persona_manager
 
+        cfg = persona_manager.get(pid)
+        want_video = mdl in ("video", "realista", "real", "normal", "static", "photo", "wav2lip", "face")
+        if want_video and cfg.video_atlas_path and os.path.isfile(cfg.video_atlas_path):
+            return cfg.video_atlas_path
+        if cfg.garabato_atlas_path and os.path.isfile(cfg.garabato_atlas_path):
+            return cfg.garabato_atlas_path
+        if cfg.video_atlas_path and os.path.isfile(cfg.video_atlas_path):
+            return cfg.video_atlas_path
+    except Exception:
+        pass
+
+    if pid == "mika":
+        return DEFAULT_MIKA_ATLAS_PATH
     if mdl in ("video", "realista", "real", "normal", "static", "photo", "wav2lip", "face"):
         return DEFAULT_VIDEO_ATLAS_PATH
-    if mdl in ("garabato", "drawing", "visemas", "cartoon"):
-        return DEFAULT_GARABATO_ATLAS_PATH
     if os.path.isfile(DEFAULT_GARABATO_ATLAS_PATH):
         return DEFAULT_GARABATO_ATLAS_PATH
-    if os.path.isfile(DEFAULT_VIDEO_ATLAS_PATH):
-        return DEFAULT_VIDEO_ATLAS_PATH
-    return DEFAULT_GARABATO_ATLAS_PATH
+    return DEFAULT_VIDEO_ATLAS_PATH
 
 
 def face_fps() -> int:

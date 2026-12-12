@@ -105,9 +105,7 @@ GRADIUM_API_KEY = _env_str("GRADIUM_API_KEY")
 POSTHOG_API_KEY = _env_str("POSTHOG_API_KEY")
 
 # --- Persona & Wake-Word -----------------------------------------------------
-COMPANION_PERSONA = _env_str("COMPANION_PERSONA", "mika").lower()
-if COMPANION_PERSONA not in ("mika", "indio"):
-    COMPANION_PERSONA = "mika"
+COMPANION_PERSONA = _env_str("COMPANION_PERSONA", "mika").lower() or "mika"
 
 WAKE_MODE = _env_str("WAKE_MODE", "auto").lower()  # auto | vad_stt | oww
 WAKE_OWW_THRESHOLD = _env_float("WAKE_OWW_THRESHOLD", 0.70)
@@ -155,7 +153,7 @@ CAMERA_EMOTION_HOLD_SECONDS = _env_float("CAMERA_EMOTION_HOLD_SECONDS", 25.0)
 
 MIKA_CAMERA_MODEL = _env_str("MIKA_CAMERA_MODEL", "garabato").lower()
 MIKA_CAMERA_ATLAS = resolve_path(_env_str("MIKA_CAMERA_ATLAS", "data/camera/mika_garabato.npz"))
-CAMERA_BACKGROUND = _env_str("CAMERA_BACKGROUND", "assets/camera/backgrounds/bedroom.jpg")
+CAMERA_BACKGROUND = _env_str("CAMERA_BACKGROUND", "auto")
 
 INDIO_CAMERA_MODEL = _env_str("INDIO_CAMERA_MODEL", "garabato").lower()
 INDIO_CAMERA_ATLAS = resolve_path(_env_str("INDIO_CAMERA_ATLAS", "data/camera/indio_garabato.npz"))

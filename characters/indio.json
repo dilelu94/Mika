@@ -1,0 +1,17 @@
+{
+  "id": "indio",
+  "display_name": "Indio",
+  "gender": "male",
+  "description": "Versión masculina clásica: humor rápido, directo y argento.",
+  "prompt_file": "prompts/indio.md",
+  "voice": "data/indio.safetensors",
+  "piper_voice": "data/piper_voices/es_ES-davefx-medium.onnx",
+  "use_indio_mic_filter": true,
+  "wake_words": ["che indio", "chendio", "cheño", "che india"],
+  "wake_onnx_path": "assets/wakeword/che_indio.onnx",
+  "default_camera_model": "garabato",
+  "garabato_atlas_path": "data/camera/indio_garabato.npz",
+  "video_atlas_path": "data/camera/indio_video.npz",
+  "default_background": "auto",
+  "enable_svea": false
+}

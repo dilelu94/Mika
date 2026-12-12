@@ -8,16 +8,16 @@ COMPANION_TOOLS: list[dict[str, Any]] = [
     {
         "name": "switch_persona",
         "description": (
-            "Cambia la persona activa del companion entre 'mika' (chica anime, default) "
-            "y 'indio' (versión masculina). Cambia voz, personalidad, cámara y wake-word en vivo."
+            "Cambia el personaje activo del companion a cualquiera de los registrados en characters/ "
+            "(ej. 'mika', 'indio', o cualquier personaje personalizado listado en [PERSONAJES DISPONIBLES]). "
+            "Cambia voz, personalidad, cámara y wake-word en vivo."
         ),
         "parameters": {
             "type": "OBJECT",
             "properties": {
                 "persona": {
                     "type": "STRING",
-                    "enum": ["mika", "indio"],
-                    "description": "Persona destino: 'mika' o 'indio'.",
+                    "description": "ID del personaje destino (ej. 'mika', 'indio' o custom).",
                 },
                 "frase": {
                     "type": "STRING",
@@ -32,7 +32,8 @@ COMPANION_TOOLS: list[dict[str, Any]] = [
         "description": (
             "Controla la cámara facial con lip-sync del companion: prender ('start'), apagar ('stop'), "
             "cambiar modelo ('switch_model': 'garabato' o 'video'), o cambiar el fondo dinámico "
-            "('set_background': ruta de imagen, color hex como '#1a1b26', o 'gradient')."
+            "('set_background': 'auto' según hora/día especial, nombre de fondo en [FONDOS DISPONIBLES], "
+            "color hex como '#1a1b26', o 'gradient')."
         ),
         "parameters": {
             "type": "OBJECT",
@@ -48,7 +49,7 @@ COMPANION_TOOLS: list[dict[str, Any]] = [
                 },
                 "background": {
                     "type": "STRING",
-                    "description": "Fondo dinámico para set_background (ej. '#1a1b26', 'gradient', o nombre/path de imagen).",
+                    "description": "Fondo dinámico para set_background (ej. 'auto', 'cyberpunk_neon', 'morning_cafe', '#1a1b26', 'gradient').",
                 },
                 "frase": {
                     "type": "STRING",
