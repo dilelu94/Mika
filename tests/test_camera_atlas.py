@@ -43,9 +43,18 @@ def test_mika_atlas_loads_with_dynamic_background_and_lipsync() -> None:
 
     # Compositor renders valid flat BGR buffer (ready for FFmpeg FIFO) with blink + emotion
     atlas.warm()
+    assert set(atlas.eye_closed_by_emotion.keys()) >= {"neutral", "feliz", "enojado", "triste", "sassy"}
     comp = Compositor(atlas)
     frame = comp.set(int(ks[5]), "sassy", blink=True)
     assert len(bytes(frame)) == atlas.H * atlas.W * 3
+
+    # Blinking in 'enojado' preserves 'enojado' upper eyebrow region (distinct from neutral blink)
+    ex1, ey1, ex2, ey2 = atlas.eyes_box
+    eyebrow_slice = slice(0, max(2, (ey2 - ey1) // 5))
+    assert not np.array_equal(
+        atlas.eyes_for("enojado")[eyebrow_slice],
+        atlas.eyes_for("neutral")[eyebrow_slice],
+    )
 
 
 def test_indio_atlas_loads_for_masculine_mode() -> None:

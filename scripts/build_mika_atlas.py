@@ -157,14 +157,9 @@ def build_atlas(src_dir: Path, repo_root: Path) -> None:
     for name, frame in named_frames.items():
         _save_rgba(frame, fg_mask, mika_src_out / f"{name}.png")
 
-    # Save default bedroom backdrop image separately
-    bg_dir = repo_root / "assets" / "camera" / "backgrounds"
-    bg_dir.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(neutral, mode="RGB").save(bg_dir / "bedroom.jpg", quality=92)
-
-    # Auto-detect exact eye_box and mouth_box via frame difference
+    # Auto-detect exact eye_box (eyelid region below eyebrows) and mouth_box via frame difference
     eye_box = _detect_diff_box(
-        neutral, [blink], search_y=(0.30, 0.50), search_x=(0.35, 0.65), pad_x=18, pad_y=14, thresh=15.0
+        neutral, [blink], search_y=(0.35, 0.50), search_x=(0.36, 0.64), pad_x=14, pad_y=10, thresh=18.0
     )
     mouth_box = _detect_diff_box(
         neutral,
@@ -181,6 +176,42 @@ def build_atlas(src_dir: Path, repo_root: Path) -> None:
     mx1, my1, mx2, my2 = mouth_box
     eye_mask = _soft_ellipse_mask(ey2 - ey1, ex2 - ex1, margin=0.06)
     mouth_mask = _soft_ellipse_mask(my2 - my1, mx2 - mx1, margin=0.08)
+
+    # Build per-emotion blink crops: use explicit mika_blink_<emo> if present,
+    # otherwise composite the closed-eyelid region onto each emotion's own base
+    # (preserving each expression's eyebrows, blush, and tears).
+    emo_bases = {
+        "neutral": neutral,
+        "feliz": feliz,
+        "enojado": enojado,
+        "triste": triste,
+        "sassy": sassy,
+    }
+    # Eyelid-only vertical mask inside eye_box (top 22% stays open for expression eyebrows)
+    eh, ew = ey2 - ey1, ex2 - ex1
+    eyelid_alpha = _soft_ellipse_mask(eh, ew, margin=0.08)
+    eyelid_alpha[: max(1, int(eh * 0.22)), :] = 0.0
+    fade_end = max(2, int(eh * 0.36))
+    for r in range(int(eh * 0.22), fade_end):
+        t = (r - int(eh * 0.22)) / max(1, fade_end - int(eh * 0.22))
+        eyelid_alpha[r, :] *= t
+    eyelid_alpha_3 = eyelid_alpha[..., None]
+    blink_roi = blink[ey1:ey2, ex1:ex2].astype(np.float32)
+
+    eye_closed_by_emo: dict[str, np.ndarray] = {}
+    for emo, emo_rgb in emo_bases.items():
+        explicit_matches = sorted(src_dir.glob(f"mika_blink_{emo}*"))
+        if explicit_matches:
+            emo_blink_full = _load_rgb(explicit_matches[-1])
+        elif emo == "neutral":
+            emo_blink_full = blink
+        else:
+            emo_blink_full = emo_rgb.copy()
+            under = emo_rgb[ey1:ey2, ex1:ex2].astype(np.float32)
+            blended = under * (1.0 - eyelid_alpha_3) + blink_roi * eyelid_alpha_3
+            emo_blink_full[ey1:ey2, ex1:ex2] = np.clip(blended + 0.5, 0, 255).astype(np.uint8)
+        _save_rgba(emo_blink_full, fg_mask, mika_src_out / f"blink_{emo}.png")
+        eye_closed_by_emo[f"eye_closed_{emo}"] = _rgb_to_bgr(emo_blink_full[ey1:ey2, ex1:ex2])
 
     # Extract BGR mouth crops & map all 10 VISEMA_NAMES
     c_closed = _rgb_to_bgr(neutral[my1:my2, mx1:mx2])
@@ -217,7 +248,8 @@ def build_atlas(src_dir: Path, repo_root: Path) -> None:
         eye_box=np.array(eye_box, dtype=np.int32),
         mouth_mask=(mouth_mask * 255.0).astype(np.uint8),
         eye_mask=(eye_mask * 255.0).astype(np.uint8),
-        eye_closed=_rgb_to_bgr(blink[ey1:ey2, ex1:ex2]),
+        eye_closed=eye_closed_by_emo["eye_closed_neutral"],
+        **eye_closed_by_emo,
         fg_mask=fg_mask_u8,
         base_neutral=_clean_fg_bgr(neutral),
         base_feliz=_clean_fg_bgr(feliz),

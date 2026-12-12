@@ -615,6 +615,11 @@ class GarabatoAtlas(CameraAtlas):
         self.eye_mask = e_mask / 255.0 if e_mask.max() > 1.0 else e_mask
 
         self.eye_closed = np.ascontiguousarray(z["eye_closed"])
+        self.eye_closed_by_emotion: dict[str, np.ndarray] = {}
+        for emo in EMOTIONS:
+            ek = f"eye_closed_{emo}"
+            if ek in z:
+                self.eye_closed_by_emotion[emo] = np.ascontiguousarray(z[ek])
 
         self.bases: dict[str, np.ndarray] = {}
         for emo in EMOTIONS:
@@ -721,7 +726,8 @@ class GarabatoAtlas(CameraAtlas):
         ex1, ey1, ex2, ey2 = self.eyes_box
         under = base_img[ey1:ey2, ex1:ex2].astype(np.float32)
         m = self.eye_mask
-        comp = under * (1.0 - m) + self.eye_closed.astype(np.float32) * m
+        closed_crop = self.eye_closed_by_emotion.get(emotion, self.eye_closed).astype(np.float32)
+        comp = under * (1.0 - m) + closed_crop * m
         out = np.clip(comp + 0.5, 0, 255).astype(np.uint8)
         self._eyes_by_emotion[emotion] = out
         return out
