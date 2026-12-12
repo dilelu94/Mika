@@ -180,7 +180,7 @@ STREAM_FPS = _env_int("STREAM_FPS", 30)
 STREAM_BITRATE = _env_str("STREAM_BITRATE", "2500k")
 
 # --- Memory & Proactive ------------------------------------------------------
-MEMORY_SHARED = _env_bool("MEMORY_SHARED", False)
+MEMORY_SHARED = _env_bool("MEMORY_SHARED", True)
 PROACTIVE_GREETINGS = _env_bool("PROACTIVE_GREETINGS", True)
 PROACTIVE_MEMORY_QUESTIONS = _env_bool("PROACTIVE_MEMORY_QUESTIONS", True)
 PROACTIVE_JOKES = _env_bool("PROACTIVE_JOKES", False)

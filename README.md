@@ -139,7 +139,7 @@ Toda la configuración vive en `.env` (ver [.env.example](.env.example)). Las se
 | `GOLIVE_TOKEN` | Token opcional de 2da cuenta solo si `GOLIVE_MODE=external`. | *(vacío)* |
 | `YT_DLP_POT_BASE_URL` | URL opcional de proveedor PoToken para descargas/streams de YouTube. | *(vacío)* |
 | `STREAM_FPS` / `STREAM_BITRATE` | FPS y bitrate de video H.264 saliente en GoLive. | `30` / `2500k` |
-| `MEMORY_SHARED` | `false` = memoria separada (`mika.json` e `indio.json`); `true` = compartida (`shared.json`). | `false` |
+| `MEMORY_SHARED` | `true` = memoria compartida entre todos los personajes/avatares; `false` = separada por personaje. | `true` |
 | `RELAY_HOST` / `RELAY_PORT` / `RELAY_SECRET` | Host, puerto y header `X-API-Secret` del servidor HTTP local. | `127.0.0.1` / `8081` / *(vacío)* |
 
 ---
