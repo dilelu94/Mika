@@ -45,6 +45,7 @@ def test_mika_atlas_loads_with_dynamic_background_and_lipsync() -> None:
     atlas.warm()
     assert set(atlas.eye_closed_by_emotion.keys()) >= {"neutral", "feliz", "enojado", "triste", "sassy"}
     comp = Compositor(atlas)
+    assert comp.xfade is False
     frame = comp.set(int(ks[5]), "sassy", blink=True)
     assert len(bytes(frame)) == atlas.H * atlas.W * 3
 

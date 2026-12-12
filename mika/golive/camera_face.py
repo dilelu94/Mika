@@ -855,13 +855,22 @@ class Compositor:
     sprites pasan a ser solo la elipse de la boca sobre esa cara; ``blink`` pega los ojos
     cerrados (y los restaura al terminar)."""
 
-    def __init__(self, atlas: CameraAtlas, xfade: bool = True):
+    def __init__(self, atlas: CameraAtlas, xfade: Optional[bool] = None):
         self.a = atlas
         self.frame = atlas.base.copy()
         x1, y1, x2, y2 = atlas.box
         self.view = self.frame[y1:y2, x1:x2]
         self.prev = atlas.silence
-        self.xfade = xfade
+        if xfade is None:
+            env_xf = os.environ.get("CAMERA_MOUTH_XFADE", "").strip().lower()
+            if env_xf in ("1", "true", "yes", "on"):
+                xfade = True
+            elif env_xf in ("0", "false", "no", "off"):
+                xfade = False
+            else:
+                # Crisp frame-by-frame (no fade/smearing) for anime/garabato atlases
+                xfade = getattr(atlas, "kind", "") != "garabato"
+        self.xfade = bool(xfade)
         self.cur: Optional[tuple] = None
         self.emotion = "neutral"
         self.blinking = False

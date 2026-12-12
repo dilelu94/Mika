@@ -228,10 +228,10 @@ def build_atlas(src_dir: Path, repo_root: Path) -> None:
         "mouth_v3_abierta_media": c_med,
         "mouth_v4_abierta_grande": c_wide,
         "mouth_v5_redonda_o": c_o,
-        "mouth_v6_redondeada_u": _blend(c_o, c_closed, 0.35),
-        "mouth_v7_labio_dientes_fv": _blend(c_teeth, c_closed, 0.45),
-        "mouth_v8_lengua_l": _blend(c_med, c_teeth, 0.35),
-        "mouth_extra_mordiendo_labio": _blend(c_closed, c_teeth, 0.30),
+        "mouth_v6_redondeada_u": c_o,
+        "mouth_v7_labio_dientes_fv": c_teeth,
+        "mouth_v8_lengua_l": c_med,
+        "mouth_extra_mordiendo_labio": c_closed,
         "mouth_extra_dientes_apretados": c_teeth,
     }
 
