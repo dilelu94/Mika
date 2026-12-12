@@ -1,0 +1,25 @@
+# Discord userbot + voice receive (pinned versions verified against Discord gateway)
+discord.py-self[voice] @ git+https://github.com/dolfies/discord.py-self@v2.1.0
+discord-ext-voice-recv @ git+https://github.com/imayhaveborkedit/discord-ext-voice-recv@ac04ea7b0941112e83767cf1c1469b408fa06748
+
+# DAVE E2EE & crypto
+PyNaCl>=1.5.0
+davey>=0.1.0
+dave.py>=0.1.0
+
+# Audio, wake-word, TTS & image/video processing
+numpy>=1.24
+Pillow>=10.0
+onnxruntime>=1.17
+soxr>=1.0.0
+piper-tts
+
+# Networking, streaming & config
+aiohttp>=3.9
+python-dotenv>=1.0
+requests>=2.32
+yt-dlp
+
+# Testing
+pytest>=8.0
+pytest-asyncio>=0.23

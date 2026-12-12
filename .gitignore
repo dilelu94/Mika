@@ -1,0 +1,38 @@
+# Secrets & local config
+.env
+.env.*
+!.env.example
+*_keys.json
+cookies.txt
+
+# Runtime state & zero-initialized user data
+data/memory/
+data/images/
+data/state/
+data/camera_rx/
+data/stream_history/
+data/bin/
+data/ptts_warm_pkgs/
+data/ptts_warm.token
+data/users.json
+data/sensitivity_preset.json
+
+# Large binary models & camera atlases (kept locally, not committed to git)
+data/camera/*.npz
+data/camera/*.mp4
+data/piper_voices/*.onnx
+data/piper_voices/*.onnx.json
+data/*.safetensors
+assets/wakeword/*.onnx
+
+# Python / build / caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+*.log
+tmp/
+out/

@@ -1,0 +1,15 @@
+[Unit]
+Description=Mika Standalone Discord Companion Userbot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/path/to/Mika
+ExecStart=/path/to/Mika/.venv/bin/python main.py
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
