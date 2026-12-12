@@ -84,7 +84,7 @@ def test_extensible_character_selector_discovers_custom_characters(tmp_path: Pat
 
 
 def test_mika_atlas_applies_auto_and_named_occasion_backgrounds() -> None:
-    atlas = CameraAtlas(str(REPO_ROOT / "data" / "camera" / "mika_garabato.npz"))
+    atlas = CameraAtlas(str(REPO_ROOT / "data" / "camera" / "mika.npz"))
     assert atlas.set_background("morning_cafe") is True
     morning_corner = atlas.base_for("neutral")[5, 5].copy()
     assert atlas.set_background("cozy_sleepy") is True

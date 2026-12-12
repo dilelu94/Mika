@@ -12,8 +12,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_mika_atlas_loads_with_dynamic_background_and_lipsync() -> None:
-    mika_npz = REPO_ROOT / "data" / "camera" / "mika_garabato.npz"
-    assert mika_npz.is_file(), "mika_garabato.npz should exist"
+    mika_npz = REPO_ROOT / "data" / "camera" / "mika.npz"
+    assert mika_npz.is_file(), "mika.npz should exist"
 
     atlas = CameraAtlas(str(mika_npz))
     assert isinstance(atlas, GarabatoAtlas)

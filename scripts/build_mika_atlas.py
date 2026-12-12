@@ -174,12 +174,25 @@ def build_atlas(src_dir: Path, repo_root: Path) -> None:
 
     ex1, ey1, ex2, ey2 = eye_box
     mx1, my1, mx2, my2 = mouth_box
-    eye_mask = _soft_ellipse_mask(ey2 - ey1, ex2 - ex1, margin=0.06)
     mouth_mask = _soft_ellipse_mask(my2 - my1, mx2 - mx1, margin=0.08)
 
-    # Build per-emotion blink crops: use explicit mika_blink_<emo> if present,
-    # otherwise composite the closed-eyelid region onto each emotion's own base
-    # (preserving each expression's eyebrows, blush, and tears).
+    # Compute a 100% opaque pixel-accurate mask of ONLY the changing eyes (|blink - neutral|),
+    # dilated to cover eyelashes/irises completely and feathered only 2px at the outer skin boundary.
+    # This avoids semi-transparent ghosting and preserves eyebrows, blush, and tears.
+    n_roi = neutral[ey1:ey2, ex1:ex2].astype(np.float32)
+    b_roi = blink[ey1:ey2, ex1:ex2].astype(np.float32)
+    eye_diff = np.abs(b_roi - n_roi).mean(axis=2)
+    raw_bin = (eye_diff > 14.0).astype(np.uint8) * 255
+    # Dilate using MaxFilter(9) then feather outer 2px with GaussianBlur(1.5)
+    dilated = Image.fromarray(raw_bin, mode="L").filter(ImageFilter.MaxFilter(9))
+    feathered = dilated.filter(ImageFilter.GaussianBlur(radius=1.5))
+    eye_diff_mask = np.clip(np.asarray(feathered, dtype=np.float32) / 200.0, 0.0, 1.0)
+    # Keep top 12% strictly 0 so angled angry/sad eyebrows are never clipped
+    eh = ey2 - ey1
+    eye_diff_mask[: max(1, int(eh * 0.12)), :] = 0.0
+    eye_mask = eye_diff_mask
+    eye_alpha_3 = eye_diff_mask[..., None]
+
     emo_bases = {
         "neutral": neutral,
         "feliz": feliz,
@@ -187,17 +200,6 @@ def build_atlas(src_dir: Path, repo_root: Path) -> None:
         "triste": triste,
         "sassy": sassy,
     }
-    # Eyelid-only vertical mask inside eye_box (top 22% stays open for expression eyebrows)
-    eh, ew = ey2 - ey1, ex2 - ex1
-    eyelid_alpha = _soft_ellipse_mask(eh, ew, margin=0.08)
-    eyelid_alpha[: max(1, int(eh * 0.22)), :] = 0.0
-    fade_end = max(2, int(eh * 0.36))
-    for r in range(int(eh * 0.22), fade_end):
-        t = (r - int(eh * 0.22)) / max(1, fade_end - int(eh * 0.22))
-        eyelid_alpha[r, :] *= t
-    eyelid_alpha_3 = eyelid_alpha[..., None]
-    blink_roi = blink[ey1:ey2, ex1:ex2].astype(np.float32)
-
     eye_closed_by_emo: dict[str, np.ndarray] = {}
     for emo, emo_rgb in emo_bases.items():
         explicit_matches = sorted(src_dir.glob(f"mika_blink_{emo}*"))
@@ -208,7 +210,7 @@ def build_atlas(src_dir: Path, repo_root: Path) -> None:
         else:
             emo_blink_full = emo_rgb.copy()
             under = emo_rgb[ey1:ey2, ex1:ex2].astype(np.float32)
-            blended = under * (1.0 - eyelid_alpha_3) + blink_roi * eyelid_alpha_3
+            blended = under * (1.0 - eye_alpha_3) + b_roi * eye_alpha_3
             emo_blink_full[ey1:ey2, ex1:ex2] = np.clip(blended + 0.5, 0, 255).astype(np.uint8)
         _save_rgba(emo_blink_full, fg_mask, mika_src_out / f"blink_{emo}.png")
         eye_closed_by_emo[f"eye_closed_{emo}"] = _rgb_to_bgr(emo_blink_full[ey1:ey2, ex1:ex2])
@@ -238,7 +240,7 @@ def build_atlas(src_dir: Path, repo_root: Path) -> None:
         fg_only = (rgb.astype(np.float32) * fg_mask[..., None] + 0.5).clip(0, 255).astype(np.uint8)
         return _rgb_to_bgr(fg_only)
 
-    out_npz = repo_root / "data" / "camera" / "mika_garabato.npz"
+    out_npz = repo_root / "data" / "camera" / "mika.npz"
     out_npz.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
         out_npz,

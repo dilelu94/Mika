@@ -51,7 +51,7 @@ MEL_PER_SEC = SR / HOP  # 80 columnas de mel por segundo
 
 DEFAULT_FACE_FPS = 25
 _REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-DEFAULT_MIKA_ATLAS_PATH = os.path.join(_REPO_ROOT, "data", "camera", "mika_garabato.npz")
+DEFAULT_MIKA_ATLAS_PATH = os.path.join(_REPO_ROOT, "data", "camera", "mika.npz")
 DEFAULT_GARABATO_ATLAS_PATH = os.path.join(_REPO_ROOT, "data", "camera", "indio_garabato.npz")
 DEFAULT_VIDEO_ATLAS_PATH = os.path.join(_REPO_ROOT, "data", "camera", "indio_video.npz")
 DEFAULT_STATIC_ATLAS_PATH = DEFAULT_VIDEO_ATLAS_PATH

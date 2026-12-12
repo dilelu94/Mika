@@ -10,7 +10,7 @@
   "wake_words": ["mika", "che mika", "hey mika", "mica", "che mica", "oye mika"],
   "wake_onnx_path": "",
   "default_camera_model": "garabato",
-  "garabato_atlas_path": "data/camera/mika_garabato.npz",
+  "garabato_atlas_path": "data/camera/mika.npz",
   "video_atlas_path": "",
   "default_background": "auto",
   "enable_svea": false

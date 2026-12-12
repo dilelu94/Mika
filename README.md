@@ -118,7 +118,7 @@ Toda la configuración vive en `.env` (ver [.env.example](.env.example)). Las se
 | `CAMERA_ENABLED` | Habilita el subsistema de cámara facial. | `true` |
 | `CAMERA_AUTO_ENABLED` | Prende la cámara automáticamente cuando otros prenden la suya. | `true` |
 | `CAMERA_AUTO_MIN_OTHERS` | Cantidad mínima de usuarios con cámara para auto-encendido. | `2` |
-| `MIKA_CAMERA_ATLAS` | Atlas `.npz` de Mika (soporta `fg_mask` transparente). | `data/camera/mika_garabato.npz` |
+| `MIKA_CAMERA_ATLAS` | Atlas `.npz` de Mika (soporta `fg_mask` transparente). | `data/camera/mika.npz` |
 | `CAMERA_BACKGROUND` | Fondo dinámico para atlas transparentes: ruta de imagen, color `#hex` o `gradient`. | `assets/camera/backgrounds/bedroom.jpg` |
 | `INDIO_CAMERA_MODEL` | Modelo del Indio: `garabato` o `video` (LivePortrait). | `garabato` |
 | `CAMERA_FACE_FPS` | FPS del stream de cámara (`5`–`30`). | `25` |
@@ -272,7 +272,7 @@ M.I.K.A. descubre automáticamente todos los personajes definidos en `characters
 
 ## Selector Dinámico de Fondos por Ocasión
 
-El atlas de Mika (`data/camera/mika_garabato.npz`) guarda el personaje recortado sin fondo (`fg_mask`) y compone el fondo en vivo.
+El atlas de Mika (`data/camera/mika.npz`) guarda el personaje recortado sin fondo (`fg_mask`) y compone el fondo en vivo.
 
 ### Fondos incluidos (`assets/camera/backgrounds/`)
 | Fondo | Cuándo se elige en modo `auto` |

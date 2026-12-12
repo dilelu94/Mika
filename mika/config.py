@@ -152,7 +152,7 @@ CAMERA_LIPSYNC_OFFSET_MS = _env_float("CAMERA_LIPSYNC_OFFSET_MS", 0.0)
 CAMERA_EMOTION_HOLD_SECONDS = _env_float("CAMERA_EMOTION_HOLD_SECONDS", 25.0)
 
 MIKA_CAMERA_MODEL = _env_str("MIKA_CAMERA_MODEL", "garabato").lower()
-MIKA_CAMERA_ATLAS = resolve_path(_env_str("MIKA_CAMERA_ATLAS", "data/camera/mika_garabato.npz"))
+MIKA_CAMERA_ATLAS = resolve_path(_env_str("MIKA_CAMERA_ATLAS", "data/camera/mika.npz"))
 CAMERA_BACKGROUND = _env_str("CAMERA_BACKGROUND", "auto")
 
 INDIO_CAMERA_MODEL = _env_str("INDIO_CAMERA_MODEL", "garabato").lower()
