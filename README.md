@@ -1,5 +1,9 @@
 # M.I.K.A. — Media, Interaction, Knowledge & Avatar
 
+<p align="center">
+  <img src="assets/demo/mika_preview.gif" alt="M.I.K.A. — Lip-sync, expresiones y fondos dinámicos en vivo" width="640" />
+</p>
+
 Companion interactivo standalone para Discord que combina voz E2EE, cámara con lip-sync en vivo, visión de streams/cámaras, memoria persistente y emisión GoLive en un único proceso userbot.
 
 ## Pilares de M.I.K.A.
