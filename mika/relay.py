@@ -15,7 +15,7 @@ from mika.brain.memory import memory_store
 from mika.brain.personas import persona_manager
 from mika.golive import camera as cam_mod
 from mika.golive.backgrounds import BACKGROUNDS_DIR, list_backgrounds, pick_occasion_background
-from mika.keys import gemini_pool, groq_pool
+from mika.keys import llm_pool
 
 log = logging.getLogger("mika.relay")
 
@@ -158,8 +158,8 @@ class RelayServer:
                 "persona_name": persona_manager.active.display_name,
                 "available_personas": persona_manager.list_personas(),
                 "uptime_seconds": round(time.monotonic() - self._started_at, 1),
-                "gemini_keys": gemini_pool.count(),
-                "groq_keys": groq_pool.count(),
+                "llm_provider": config.LLM_PROVIDER,
+                "llm_keys": llm_pool.count(),
                 "golive_mode": config.GOLIVE_MODE,
                 "wake_mode": config.WAKE_MODE,
             }

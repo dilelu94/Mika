@@ -17,6 +17,16 @@ Companion interactivo standalone para Discord que combina voz E2EE, cámara con 
 
 ---
 
+## Requisitos Previos
+
+- **Python 3.10+**
+- **FFmpeg** instalado en el sistema (`ffmpeg` en `PATH`) con soporte `libx264` (o `h264_nvenc` / `h264_vaapi` / `libopenh264`).
+- **Infraestructura recomendada**: corre sin problemas en una VM gratuita **Oracle Cloud Infrastructure (OCI) Always Free** (ej. Ampere ARM `A1.Flex` 2 OCPU / 12 GB RAM, Ubuntu 22.04+ `aarch64`), además de cualquier PC Linux o VPS estándar.
+- Un **token de cuenta de usuario de Discord** (las cuentas bot estándar no pueden recibir audio E2EE ni transmitir cámara/GoLive).
+- Una **API key de Gemini** (`GEMINI_API_KEYS`) por defecto, **o cualquier API compatible con OpenAI** (`LLM_PROVIDER=openai` + `LLM_BASE_URL` para OpenAI, OpenRouter, DeepSeek, Ollama local, etc.).
+
+---
+
 ## Estructura del Proyecto
 
 ```text
@@ -25,32 +35,25 @@ Mika/
 ├── mika.service                 # Plantilla de servicio systemd
 ├── .env.example                 # Plantilla completa de configuración
 ├── requirements.txt             # Dependencias Python
+├── characters/                  # Manifiestos de personajes extensibles (*.json)
+├── prompts/                     # Personalidades editables en caliente (*.md)
 ├── mika/
 │   ├── config.py                # Carga tipada de variables .env
-│   ├── keys.py                  # Pools sticky de API keys (Gemini / Groq) con rotación 429
-│   ├── gemini_client.py         # Cliente async REST de Gemini con prompt caching
+│   ├── keys.py                  # Pools sticky de API keys con rotación ante 429
+│   ├── gemini_client.py         # Cliente async REST (Gemini + APIs compatibles OpenAI)
 │   ├── bot.py                   # Runtime Discord userbot (voz, chat, DMs, auto-cámara)
-│   ├── relay.py                 # API HTTP local de control (127.0.0.1:8081)
+│   ├── relay.py                 # Selector Web y API HTTP local (127.0.0.1:8081)
 │   ├── brain/                   # Personas, orquestador, herramientas, memoria, moods, imágenes DM
 │   ├── voice/                   # DAVE E2EE, RTCP filter, sinks duales (OWW/VAD), STT, wake_text
 │   ├── tts/                     # Motor Phonon/Piper, filtros FFmpeg y streaming split
-│   ├── golive/                  # Cámara lip-sync, watcher (stream/cam), streamer GoLive y worker
+│   ├── golive/                  # Cámara lip-sync, fondos dinámicos, watcher, streamer GoLive y worker
 │   └── proactive/               # Reproducción de pistas ASMR
 ├── scripts/
 │   └── build_mika_atlas.py      # Generador de PNGs RGBA sin fondo y atlas .npz con fg_mask
-├── assets/                      # Assets de audio, wakeword y sprites fuente (mika_src/, backgrounds/)
+├── assets/                      # Assets de audio, wakeword, sprites fuente y fondos
 ├── data/                        # Estado local, memoria (vacía al inicio), voces y atlas .npz/.mp4
 └── tests/                       # Suite de tests unitarios y de comportamiento (100% offline)
 ```
-
----
-
-## Requisitos Previos
-
-- **Python 3.10+**
-- **FFmpeg** instalado en el sistema (`ffmpeg` en `PATH`) con soporte `libx264` (o `h264_nvenc` / `h264_vaapi` / `libopenh264`).
-- Un **token de cuenta de usuario de Discord** (las cuentas bot estándar no pueden recibir audio E2EE ni transmitir cámara/GoLive).
-- Al menos una **API key de Gemini** (`GEMINI_API_KEYS`). Opcionalmente, API keys de **Groq** (`GROQ_API_KEYS`) para respaldo rápido en STT.
 
 ---
 
@@ -88,15 +91,17 @@ Toda la configuración vive en `.env` (ver [.env.example](.env.example)). Las se
 | `IDLE_LEAVE_SECONDS` | Segundos sin humanos en voz antes de desconectarse (`0` = inmediato). | `60` |
 | `TIMEZONE` | Zona horaria para contexto temporal y horarios. | `America/Argentina/Buenos_Aires` |
 
-### 2. API Keys y Modelos
+### 2. API Keys y Modelos (Gemini por defecto o cualquier API compatible)
 | Variable | Descripción | Default |
 | :--- | :--- | :--- |
+| `LLM_PROVIDER` | Proveedor de chat/tools: `gemini` o `openai` (compatible con OpenAI, OpenRouter, Ollama, etc.). | `gemini` |
+| `LLM_BASE_URL` | URL base cuando usás una API OpenAI-compatible (ej. `https://openrouter.ai/api/v1` o `http://localhost:11434/v1`). | *(vacío)* |
+| `LLM_API_KEYS` / `LLM_MODEL` | Keys y modelo cuando usás un proveedor personalizado. | *(vacío)* |
 | `GEMINI_API_KEYS` | Lista de keys de Gemini separadas por coma (rotación sticky ante 429). | *(vacío)* |
 | `GEMINI_KEYS_FILE` | Ruta opcional a JSON con keys (`{"keys": [...]}` o `[...]`). | *(vacío)* |
-| `GEMINI_CHAT_MODEL` | Modelo principal de conversación y herramientas. | `gemini-2.5-flash` |
-| `GEMINI_STT_MODEL` | Modelo de transcripción de voz. | `gemini-2.5-flash-lite` |
-| `GROQ_API_KEYS` | Keys opcionales de Groq para STT paralelo/respaldo (`whisper-large-v3`). | *(vacío)* |
-| `STT_HEDGE_SECONDS` | Segundos antes de lanzar Groq en paralelo si Gemini demora. | `2.5` |
+| `GEMINI_CHAT_MODEL` | Modelo principal de Gemini para conversación y herramientas. | `gemini-2.5-flash` |
+| `GEMINI_STT_MODEL` | Modelo de Gemini para transcripción de voz. | `gemini-2.5-flash-lite` |
+| `STT_PROVIDER` / `STT_BASE_URL` / `STT_API_KEYS` / `STT_MODEL` | Proveedor STT (`gemini` por defecto, u `openai` para cualquier endpoint `/audio/transcriptions`). | `gemini` |
 
 ### 3. Personas, Voz y Wake-Word
 | Variable | Descripción | Default |

@@ -143,3 +143,31 @@ async def test_orchestrator_watch_stream_runs_vision_synthesis(tmp_path: Path) -
     assert "gameplay" in res.text
     assert len(fake_client.calls) == 2
     assert fake_client.calls[1]["image_parts"] == [(b"\xff\xd8\xff\xe0FAKEJPEG", "image/jpeg")]
+
+
+def test_openai_compat_response_parser() -> None:
+    from mika.gemini_client import GeminiClient
+
+    payload = {
+        "choices": [
+            {
+                "message": {
+                    "content": "[emocion: feliz] Hola!",
+                    "tool_calls": [
+                        {
+                            "function": {
+                                "name": "switch_persona",
+                                "arguments": '{"persona": "indio", "frase": "Ahí voy."}',
+                            }
+                        }
+                    ],
+                }
+            }
+        ],
+        "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+    }
+    parsed = GeminiClient._parse_openai_response(payload, "custom-model")
+    assert parsed.text == "[emocion: feliz] Hola!"
+    assert parsed.tool_calls[0].name == "switch_persona"
+    assert parsed.tool_calls[0].args["persona"] == "indio"
+

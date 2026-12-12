@@ -111,4 +111,5 @@ class KeyPool:
 
 
 gemini_pool = KeyPool("gemini", config.GEMINI_API_KEYS, config.GEMINI_KEYS_FILE)
-groq_pool = KeyPool("groq", config.GROQ_API_KEYS, config.GROQ_KEYS_FILE)
+llm_pool = KeyPool("llm", config.LLM_API_KEYS or config.GEMINI_API_KEYS, config.GEMINI_KEYS_FILE)
+stt_pool = KeyPool("stt", config.STT_API_KEYS or config.LLM_API_KEYS or config.GEMINI_API_KEYS, config.GEMINI_KEYS_FILE)

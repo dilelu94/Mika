@@ -90,16 +90,23 @@ IDLE_LEAVE_SECONDS = _env_int("IDLE_LEAVE_SECONDS", 60)
 TIMEZONE = _env_str("TIMEZONE", "America/Argentina/Buenos_Aires")
 LOG_LEVEL = _env_str("LOG_LEVEL", "INFO").upper()
 
-# --- API Keys & Models -------------------------------------------------------
+# --- LLM & STT API Keys (Gemini default + any OpenAI-compatible API) -----------
+LLM_PROVIDER = _env_str("LLM_PROVIDER", "gemini").lower()  # gemini | openai
+LLM_BASE_URL = _env_str("LLM_BASE_URL")  # e.g. https://api.openai.com/v1 or http://localhost:11434/v1
+LLM_API_KEYS = _env_str_list("LLM_API_KEYS")
+
 GEMINI_API_KEYS = _env_str_list("GEMINI_API_KEYS")
 GEMINI_KEYS_FILE = resolve_path(_env_str("GEMINI_KEYS_FILE"))
 GEMINI_CHAT_MODEL = _env_str("GEMINI_CHAT_MODEL", "gemini-2.5-flash")
 GEMINI_STT_MODEL = _env_str("GEMINI_STT_MODEL", "gemini-2.5-flash-lite")
 GEMINI_VISION_MODEL = _env_str("GEMINI_VISION_MODEL", "gemini-2.5-flash")
 
-GROQ_API_KEYS = _env_str_list("GROQ_API_KEYS")
-GROQ_KEYS_FILE = resolve_path(_env_str("GROQ_KEYS_FILE"))
-STT_HEDGE_SECONDS = _env_float("STT_HEDGE_SECONDS", 2.5)
+LLM_MODEL = _env_str("LLM_MODEL") or GEMINI_CHAT_MODEL
+
+STT_PROVIDER = _env_str("STT_PROVIDER", "gemini").lower()  # gemini | openai
+STT_BASE_URL = _env_str("STT_BASE_URL")  # e.g. https://api.openai.com/v1
+STT_API_KEYS = _env_str_list("STT_API_KEYS")
+STT_MODEL = _env_str("STT_MODEL") or GEMINI_STT_MODEL
 
 GRADIUM_API_KEY = _env_str("GRADIUM_API_KEY")
 POSTHOG_API_KEY = _env_str("POSTHOG_API_KEY")
