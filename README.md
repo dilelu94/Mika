@@ -21,7 +21,10 @@ Companion interactivo standalone para Discord que combina voz E2EE, cámara con 
 
 - **Python 3.10+**
 - **FFmpeg** instalado en el sistema (`ffmpeg` en `PATH`) con soporte `libx264` (o `h264_nvenc` / `h264_vaapi` / `libopenh264`).
-- **Infraestructura recomendada**: corre sin problemas en una VM gratuita **Oracle Cloud Infrastructure (OCI) Always Free** (ej. Ampere ARM `A1.Flex` 2 OCPU / 12 GB RAM, Ubuntu 22.04+ `aarch64`), además de cualquier PC Linux o VPS estándar.
+- **Consumo de recursos**:
+  - **En reposo (voz E2EE + chat + wake-word)**: ~250–450 MB de RAM.
+  - **Picos en uso activo (TTS Phonon/Piper + cámara lip-sync + FFmpeg GoLive)**: ~0.7–1.5 GB de RAM.
+  - Corre cómodamente en cualquier **VPS/mini-PC Linux con 2 GB+ de RAM** o en una VM gratuita **Oracle Cloud Infrastructure (OCI) Always Free** (por ejemplo Ampere ARM `A1.Flex` de 1–2 OCPU y 4–12 GB de RAM, Ubuntu 22.04+ `aarch64`, sobrando la mayor parte de la memoria).
 - Un **token de cuenta de usuario de Discord** (las cuentas bot estándar no pueden recibir audio E2EE ni transmitir cámara/GoLive).
 - Una **API key de Gemini** (`GEMINI_API_KEYS`) por defecto, **o cualquier API compatible con OpenAI** (`LLM_PROVIDER=openai` + `LLM_BASE_URL` para OpenAI, OpenRouter, DeepSeek, Ollama local, etc.).
 
