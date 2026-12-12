@@ -132,11 +132,7 @@ class CompanionVoiceSink(_AudioSinkBase):  # type: ignore[misc]
             return self._oww_models_cache[onnx_path]
         try:
             assets_dir = os.path.dirname(onnx_path)
-            models = wake_oww.WakeModels(
-                melspec_path=os.path.join(assets_dir, "melspectrogram.onnx"),
-                embedding_path=os.path.join(assets_dir, "embedding_model.onnx"),
-                wake_path=onnx_path,
-            )
+            models = wake_oww.WakeModels(onnx_path, asset_dir=assets_dir)
             self._oww_models_cache[onnx_path] = models
             return models
         except Exception as e:
@@ -175,8 +171,8 @@ class CompanionVoiceSink(_AudioSinkBase):  # type: ignore[misc]
                 if models is not None:
                     if st.oww_detector is None:
                         st.oww_detector = wake_oww.WakeDetector(models)
-                    score = st.oww_detector.feed(np.frombuffer(pcm16, dtype=np.int16))
-                    if score >= self.oww_threshold:
+                    score = st.oww_detector.feed(pcm16)
+                    if score is not None and score >= self.oww_threshold:
                         st.capturing = True
                         st.via_oww = True
                         st.capture_started = now

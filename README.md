@@ -304,6 +304,28 @@ Podés agregar cualquier imagen `.jpg`/`.png`/`.webp` en `assets/camera/backgrou
 
 ---
 
+## Entrenamiento de Wake-Word (`ey mika` / `che mika`)
+
+Por defecto (`WAKE_MODE=auto`), **Mika** funciona desde el primer arranque usando `vad_stt` (detecta actividad vocal, transcribe con Gemini y valida `MIKA_WAKE_WORDS=mika,che mika,hey mika,mica,che mica,oye mika`), mientras que **Indio** usa su modelo ONNX ya entrenado (`assets/wakeword/che_indio.onnx`).
+
+Si querés que Mika también use detección local en CPU por **openWakeWord (`.onnx`)** para disparar *"ey mika"* / *"che mika"* sin enviar audio previo al STT:
+
+1. *(Opcional pero recomendado)* Grabá 10–30 clips cortos en `.wav` (16 kHz) tuyos y de amigos diciendo *"ey mika"*, *"che mika"*, *"mika"* en `data/wake_samples/positive/`, y clips de charla normal en `data/wake_samples/negative/`.
+2. Instalá PyTorch + ONNX (`pip install torch onnx`) y ejecutá el entrenador:
+   ```bash
+   python scripts/train_wakeword.py \
+     --phrases "ey mika,hey mika,che mika,mika" \
+     --out assets/wakeword/che_mika.onnx
+   ```
+   El script combina tus grabaciones con voces sintéticas de Piper + ruido/pitch augmentation, extrae los embeddings `(16, 96)` usando `melspectrogram.onnx` y `embedding_model.onnx`, y exporta `assets/wakeword/che_mika.onnx`.
+3. Activá el modelo en `.env`:
+   ```env
+   MIKA_WAKE_ONNX=assets/wakeword/che_mika.onnx
+   ```
+   Con `WAKE_MODE=auto`, M.I.K.A. lo detectará y lo usará automáticamente.
+
+---
+
 ## Tests
 
 La suite de tests corre 100% offline sin requerir tokens de Discord ni conexión a internet:
