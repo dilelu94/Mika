@@ -164,12 +164,31 @@ class MikaRuntime:
 
     # --- Orchestrator Hooks --------------------------------------------------
     async def on_persona_switched(self, persona_id: str, guild_id: int) -> None:
-        if guild_id and cam_mod.camera_status(guild_id).get("active"):
-            vc = self._get_vc(guild_id)
-            if vc is not None and vc.is_connected():
-                atlas = camera_face.atlas_path(persona_id=persona_id)
-                if os.path.isfile(atlas):
-                    await cam_mod.start_camera(vc, atlas, mode="face", fps=config.CAMERA_FACE_FPS)
+        cfg = persona_manager.get(persona_id)
+        if guild_id:
+            guild = self.client.get_guild(guild_id)
+            if guild is not None and getattr(guild, "me", None) is not None:
+                try:
+                    await guild.me.edit(nick=cfg.display_name)
+                except Exception as e:
+                    log.debug("Could not update nick to %s: %s", cfg.display_name, e)
+            if cam_mod.camera_status(guild_id).get("active"):
+                vc = self._get_vc(guild_id)
+                if vc is not None and vc.is_connected():
+                    atlas = camera_face.atlas_path(persona_id=persona_id)
+                    if os.path.isfile(atlas):
+                        await cam_mod.start_camera(vc, atlas, mode="face", fps=config.CAMERA_FACE_FPS)
+
+        if getattr(self, "_last_profile_avatar", None) != cfg.id:
+            for ext in ("png", "jpg", "jpeg", "webp"):
+                av_path = config.ASSETS_DIR / "avatars" / f"{cfg.id}.{ext}"
+                if av_path.is_file():
+                    try:
+                        await self.client.user.edit(avatar=av_path.read_bytes())
+                        self._last_profile_avatar = cfg.id
+                    except Exception as e:
+                        log.debug("Could not update profile avatar for %s: %s", cfg.id, e)
+                    break
 
     async def handle_camera_control(
         self, guild_id: int, action: str, model: str = "", background: str = ""
