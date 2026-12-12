@@ -1,4 +1,4 @@
-"""Sticky rotating API key pools for Gemini and Groq, configured via `.env`."""
+"""Sticky rotating API key pools for LLM and STT providers, configured via `.env`."""
 
 from __future__ import annotations
 
