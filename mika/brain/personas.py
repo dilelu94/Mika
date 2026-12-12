@@ -59,7 +59,8 @@ class PersonaConfig:
     id: PersonaId
     display_name: str
     gender: Literal["female", "male"]
-    system_prompt: str
+    default_prompt: str
+    prompt_file: str
     voice: str
     piper_voice: str
     use_indio_mic_filter: bool
@@ -70,6 +71,20 @@ class PersonaConfig:
     video_atlas_path: str
     enable_svea: bool
 
+    @property
+    def system_prompt(self) -> str:
+        """Read the editable prompt file live on every turn (hot-reload without restart)."""
+        if self.prompt_file:
+            p = Path(self.prompt_file)
+            if p.is_file():
+                try:
+                    content = p.read_text(encoding="utf-8").strip()
+                    if content:
+                        return content
+                except Exception as e:
+                    log.warning("Could not read prompt file %s: %s", p, e)
+        return self.default_prompt
+
 
 def build_personas() -> dict[PersonaId, PersonaConfig]:
     return {
@@ -77,7 +92,8 @@ def build_personas() -> dict[PersonaId, PersonaConfig]:
             id="mika",
             display_name=config.MIKA_NAME,
             gender="female",
-            system_prompt=MIKA_SYSTEM_PROMPT,
+            default_prompt=MIKA_SYSTEM_PROMPT,
+            prompt_file=config.MIKA_PROMPT_FILE,
             voice=config.MIKA_VOICE,
             piper_voice=config.MIKA_PIPER_VOICE,
             use_indio_mic_filter=False,
@@ -92,7 +108,8 @@ def build_personas() -> dict[PersonaId, PersonaConfig]:
             id="indio",
             display_name=config.INDIO_NAME,
             gender="male",
-            system_prompt=INDIO_SYSTEM_PROMPT,
+            default_prompt=INDIO_SYSTEM_PROMPT,
+            prompt_file=config.INDIO_PROMPT_FILE,
             voice=config.INDIO_VOICE,
             piper_voice=config.INDIO_PIPER_VOICE,
             use_indio_mic_filter=True,

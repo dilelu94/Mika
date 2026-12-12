@@ -113,12 +113,14 @@ WAKE_MODE = _env_str("WAKE_MODE", "auto").lower()  # auto | vad_stt | oww
 WAKE_OWW_THRESHOLD = _env_float("WAKE_OWW_THRESHOLD", 0.70)
 
 MIKA_NAME = _env_str("MIKA_NAME", "Mika")
+MIKA_PROMPT_FILE = resolve_path(_env_str("MIKA_PROMPT_FILE", "prompts/mika.md"))
 MIKA_WAKE_WORDS = _env_str_list("MIKA_WAKE_WORDS", "mika,che mika,hey mika,mica,che mica,oye mika")
 MIKA_WAKE_ONNX = resolve_path(_env_str("MIKA_WAKE_ONNX"))
 MIKA_VOICE = _env_str("MIKA_VOICE", "Lucía-Sol")
 MIKA_PIPER_VOICE = resolve_path(_env_str("MIKA_PIPER_VOICE", "data/piper_voices/es_AR-daniela-high.onnx"))
 
 INDIO_NAME = _env_str("INDIO_NAME", "Indio")
+INDIO_PROMPT_FILE = resolve_path(_env_str("INDIO_PROMPT_FILE", "prompts/indio.md"))
 INDIO_WAKE_WORDS = _env_str_list("INDIO_WAKE_WORDS", "che indio,chendio,cheño,che india")
 INDIO_WAKE_ONNX = resolve_path(_env_str("INDIO_WAKE_ONNX", "assets/wakeword/che_indio.onnx"))
 INDIO_VOICE = _env_str("INDIO_VOICE", "data/indio.safetensors")

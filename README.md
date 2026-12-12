@@ -209,14 +209,70 @@ curl -X POST http://127.0.0.1:8081/memory/reset \
 
 ---
 
-## Personalización de Avatares y Fondos
+## Editar la Personalidad (Prompts)
 
-- Los sprites RGBA transparentes de Mika viven en `assets/camera/mika_src/` (`neutral`, `feliz`, `enojado`, `triste`, `sassy`, `blink` y visemas de boca).
-- Podés agregar cualquier imagen de fondo en `assets/camera/backgrounds/` y seleccionarla con `CAMERA_BACKGROUND=<archivo>` o en vivo.
-- Para recompilar `data/camera/mika_garabato.npz` a partir de un nuevo set de imágenes + máscara chroma-key:
-```bash
-python scripts/build_mika_atlas.py --src /ruta/a/imagenes --repo .
+La personalidad de cada persona vive en archivos de texto plano dentro de `prompts/` y se **recarga automáticamente en caliente** en cada turno (podés editar y guardar el archivo sin reiniciar el proceso):
+
+- **Mika**: [prompts/mika.md](prompts/mika.md)
+- **Indio**: [prompts/indio.md](prompts/indio.md)
+
+También podés apuntar a archivos propios desde `.env`:
+```env
+MIKA_PROMPT_FILE=prompts/mi_personaje.md
+INDIO_PROMPT_FILE=prompts/mi_version_masculina.md
 ```
+
+### Qué podés modificar y qué conviene conservar
+- **Libre de editar**: nombre, edad/lore, idioma o acento, nivel de sarcasmo, largo de las respuestas, temas favoritos o reglas de comportamiento.
+- **Conviene mantener**: la instrucción de la etiqueta inicial de emoción para que la cámara cambie de expresión automáticamente:
+  ```text
+  [emocion: neutral] | [emocion: feliz] | [emocion: enojado] | [emocion: triste] | [emocion: sassy]
+  ```
+- Si además querés cambiar el nombre con el que se activa por voz o su voz TTS, ajustá en `.env`:
+  ```env
+  MIKA_NAME=Mika
+  MIKA_WAKE_WORDS=mika,che mika,hey mika
+  MIKA_VOICE=Lucía-Sol
+  ```
+
+---
+
+## Cambiar el Avatar y los Fondos
+
+M.I.K.A. soporta tres formas de cambiar el avatar de la cámara:
+
+### 1. Cambiar el fondo dinámico (sin tocar el avatar)
+El atlas de Mika (`data/camera/mika_garabato.npz`) guarda el personaje recortado con máscara alfa (`fg_mask`), por lo que podés cambiar el fondo detrás de ella en cualquier momento:
+- **Por `.env`** (fondo por defecto al iniciar):
+  ```env
+  # Imagen en assets/camera/backgrounds/ o ruta absoluta
+  CAMERA_BACKGROUND=assets/camera/backgrounds/bedroom.jpg
+  # O un color sólido hex:
+  # CAMERA_BACKGROUND=#1a1b26
+  # O degradado oscuro integrado:
+  # CAMERA_BACKGROUND=gradient
+  ```
+- **En vivo por voz o chat**: *"Mika, cambiá el fondo a #1a1b26"*, *"Mika, poné el fondo gradient"*, o agregá cualquier JPG/PNG en `assets/camera/backgrounds/` y pedile *"Mika, poné el fondo oficina.jpg"*.
+- **Por API HTTP**: `POST /camera` con `{"guild_id": ..., "action": "set_background", "background": "oficina.jpg"}`.
+
+### 2. Reemplazar el avatar de Mika por otro personaje (con lip-sync y fondo dinámico)
+Para crear tu propio avatar compatible con lip-sync, parpadeo, emociones y fondo transparente:
+1. Prepará un directorio con las imágenes **exactamente alineadas** (misma pose, escala y encuadre 16:9) con estos prefijos de nombre:
+   - `mika_base_neutral.*` (base boca cerrada)
+   - `mika_base_feliz.*`, `mika_base_enojado.*`, `mika_base_triste.*`, `mika_base_sassy.*` (expresiones con boca cerrada)
+   - `mika_base_blink.*` (ojos cerrados para el parpadeo)
+   - `mika_mouth_med.*`, `mika_mouth_wide.*`, `mika_mouth_o.*`, `mika_mouth_teeth.*` (4 bocas abiertas sobre la pose neutral)
+   - `mika_chroma_mask.*` (misma pose sobre fondo verde sólido `#00FF00` para extraer la transparencia `fg_mask`)
+2. Compilá el nuevo atlas y los PNGs RGBA sin fondo ejecutando:
+   ```bash
+   python scripts/build_mika_atlas.py --src /ruta/a/tus/imagenes --repo .
+   ```
+   El script detecta automáticamente las cajas de ojos y boca, guarda los PNGs transparentes en `assets/camera/mika_src/` y genera `data/camera/mika_garabato.npz`.
+3. Si querés mantener varios avatares en `data/camera/` y alternarlos sin sobrescribir, apuntá `MIKA_CAMERA_ATLAS=data/camera/otro_avatar.npz` en `.env`.
+
+### 3. Cambiar entre modelos de avatar (Garabato vs Video LivePortrait)
+- Para el modo masculino (`indio`), podés usar el atlas cartoon (`INDIO_CAMERA_MODEL=garabato` → `data/camera/indio_garabato.npz`) o el modelo realista con loops LivePortrait (`INDIO_CAMERA_MODEL=video` → `data/camera/indio_video.npz` + `indio_video_loop*.mp4`), y conmutarlos en vivo diciendo *"poné la cámara video"* o *"poné la cámara garabato"*.
+- También podés agregar `prompts/` y nuevos `.npz` siguiendo el mismo formato para cualquier personaje.
 
 ---
 
