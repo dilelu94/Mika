@@ -59,9 +59,16 @@ def now_local() -> datetime:
 
 def format_datetime_block() -> str:
     dt = now_local()
+    lang = (config.LANGUAGE or "es").lower()
+    if lang.startswith("en"):
+        base = f"[CURRENT DATE AND TIME: {dt.strftime('%A, %B %d, %Y, %H:%M')} ({config.TIMEZONE})]"
+        return base + "\n[RESPONSE LANGUAGE: Always reply in English unless the user explicitly asks for another language.]"
     day_name = _DAYS_ES[dt.weekday()]
     month_name = _MONTHS_ES[dt.month]
-    return f"[FECHA Y HORA ACTUAL: {day_name} {dt.day} de {month_name} de {dt.year}, {dt.strftime('%H:%M')} ({config.TIMEZONE})]"
+    base = f"[FECHA Y HORA ACTUAL: {day_name} {dt.day} de {month_name} de {dt.year}, {dt.strftime('%H:%M')} ({config.TIMEZONE})]"
+    if not lang.startswith("es"):
+        return base + f"\n[IDIOMA / LANGUAGE: Respond in language '{config.LANGUAGE}' unless the user asks otherwise.]"
+    return base
 
 
 def get_active_super_special_day(dt: Optional[datetime] = None) -> Optional[tuple[str, str]]:

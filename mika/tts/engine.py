@@ -82,8 +82,8 @@ def _synthesize_phonon_sync(text: str, voice: str, out_wav: str, is_indio: bool)
     voice_arg = config.resolve_path(voice) if voice.endswith(".safetensors") else voice
     cmd = [
         ptts_bin,
-        "--model", PHONON_MODEL_URI,
-        "--lang", "es",
+        "--model", config.PHONON_MODEL_URI or PHONON_MODEL_URI,
+        "--lang", config.TTS_LANG or "es",
         "--quant", "q8",
         "--voice", voice_arg,
         "--output", out_wav,

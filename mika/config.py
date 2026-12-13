@@ -88,6 +88,20 @@ IGNORE_USER_IDS = _env_int_set("IGNORE_USER_IDS") or set()
 TRANSCRIPT_CHANNEL_NAME = _env_str("TRANSCRIPT_CHANNEL_NAME")
 IDLE_LEAVE_SECONDS = _env_int("IDLE_LEAVE_SECONDS", 60)
 TIMEZONE = _env_str("TIMEZONE", "America/Argentina/Buenos_Aires")
+LANGUAGE = _env_str("LANGUAGE", "es").lower() or "es"
+_BASE_LANG = LANGUAGE.split("-")[0].split("_")[0] or "es"
+TTS_LANG = (_env_str("TTS_LANG") or _BASE_LANG).lower()
+STT_LANG = (_env_str("STT_LANG") or _BASE_LANG).lower()
+STT_PROMPT = _env_str("STT_PROMPT")
+PHONON_MODEL_URI = _env_str(
+    "PHONON_MODEL_URI",
+    "hf://gradium/phonon-40m-es@be12356de16e416922b55f5bc3a7b989c254dcc3",
+)
+SYNC_DISCORD_PROFILE = _env_bool("SYNC_DISCORD_PROFILE", True)
+SLEEP_START_HOUR = _env_int("SLEEP_START_HOUR", 2)
+MORNING_START_HOUR = _env_int("MORNING_START_HOUR", 6)
+SUNSET_START_HOUR = _env_int("SUNSET_START_HOUR", 17)
+NIGHT_START_HOUR = _env_int("NIGHT_START_HOUR", 21)
 LOG_LEVEL = _env_str("LOG_LEVEL", "INFO").upper()
 
 # --- LLM & STT API Keys (Gemini default + any OpenAI-compatible API) -----------

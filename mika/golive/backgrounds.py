@@ -98,23 +98,23 @@ def pick_occasion_background(
     hour = dt.hour
     weekday = dt.weekday()
 
-    # 3. Late night / sleepy hours (02:00 - 05:59)
-    if 2 <= hour < 6:
+    # 3. Late night / sleepy hours (default 02:00 - 05:59)
+    if config.SLEEP_START_HOUR <= hour < config.MORNING_START_HOUR:
         if hit := _find_stem("cozy_sleepy"):
             return hit
 
-    # 4. Morning (06:00 - 12:59)
-    if 6 <= hour < 13:
+    # 4. Morning (default 06:00 - 12:59)
+    if config.MORNING_START_HOUR <= hour < 13:
         if hit := _find_stem("morning_cafe"):
             return hit
 
-    # 5. Golden hour sunset (17:00 - 20:59)
-    if 17 <= hour < 21:
+    # 5. Golden hour sunset (default 17:00 - 20:59)
+    if config.SUNSET_START_HOUR <= hour < config.NIGHT_START_HOUR:
         if hit := _find_stem("sunset_rooftop"):
             return hit
 
-    # 6. Evening/Night (21:00 - 01:59): weekend party or cozy bedroom
-    if hour >= 21 or hour < 2:
+    # 6. Evening/Night (default 21:00 - 01:59): weekend party or cozy bedroom
+    if hour >= config.NIGHT_START_HOUR or hour < config.SLEEP_START_HOUR:
         wk_stem = WEEKDAY_EVENING_BACKGROUNDS.get(weekday)
         if wk_stem and (hit := _find_stem(wk_stem)):
             return hit

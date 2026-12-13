@@ -19,11 +19,32 @@ log = logging.getLogger("mika.stt")
 
 _GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
-_STT_SYSTEM_PROMPT = (
+_STT_SYSTEM_PROMPT_ES = (
     "Transcribí exactamente lo que se escucha en el audio en español rioplatense. "
     "Devolvé únicamente la transcripción literal sin comentarios, sin marcas de tiempo ni aclaraciones. "
     "Si no hay voz inteligible o solo hay ruido/silencio, devolvé una cadena vacía."
 )
+
+_STT_SYSTEM_PROMPT_EN = (
+    "Transcribe verbatim what is spoken in the audio in English. "
+    "Return only the exact transcription with no commentary, timestamps, or extra text. "
+    "If there is no intelligible speech or only noise/silence, return an empty string."
+)
+
+
+def _get_stt_system_prompt() -> str:
+    if config.STT_PROMPT:
+        return config.STT_PROMPT
+    lang = (config.STT_LANG or "es").lower()
+    if lang.startswith("en"):
+        return _STT_SYSTEM_PROMPT_EN
+    if lang.startswith("es"):
+        return _STT_SYSTEM_PROMPT_ES
+    return (
+        f"Transcribe verbatim what is spoken in the audio (language code: {lang}). "
+        "Return only the literal transcription with no commentary or timestamps. "
+        "If there is no intelligible speech, return an empty string."
+    )
 
 
 def pcm16_to_wav_bytes(pcm_16k: bytes, sample_rate: int = 16000) -> bytes:
@@ -43,7 +64,7 @@ async def _transcribe_gemini(wav_bytes: bytes) -> Optional[str]:
     url = f"{_GEMINI_API_BASE}/{config.GEMINI_STT_MODEL}:generateContent?key={api_key}"
     # User turn sends ONLY audio inline_data (never member name lists -> prevents prompt echo)
     body = {
-        "system_instruction": {"parts": [{"text": _STT_SYSTEM_PROMPT}]},
+        "system_instruction": {"parts": [{"text": _get_stt_system_prompt()}]},
         "contents": [
             {
                 "role": "user",
@@ -87,7 +108,7 @@ async def _transcribe_openai_compat(wav_bytes: bytes) -> Optional[str]:
     form = aiohttp.FormData()
     form.add_field("file", wav_bytes, filename="audio.wav", content_type="audio/wav")
     form.add_field("model", config.STT_MODEL)
-    form.add_field("language", "es")
+    form.add_field("language", config.STT_LANG or "es")
     try:
         async with aiohttp.ClientSession(timeout=timeout) as session:
             async with session.post(

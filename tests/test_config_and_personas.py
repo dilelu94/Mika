@@ -53,3 +53,40 @@ def test_persona_prompt_hot_reloads_from_file(tmp_path: Path) -> None:
     prompt_file.write_text("Sos Mika en modo sarcástica.", encoding="utf-8")
     assert custom.system_prompt == "Sos Mika en modo sarcástica."
 
+
+def test_configurable_language_timezone_and_schedule_hours(monkeypatch, tmp_path: Path) -> None:
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    from mika import config
+    from mika.brain import moods
+    from mika.golive import backgrounds
+    from mika.voice import stt
+
+    monkeypatch.setattr(config, "LANGUAGE", "en")
+    monkeypatch.setattr(config, "TIMEZONE", "UTC")
+    monkeypatch.setattr(config, "STT_LANG", "en")
+    monkeypatch.setattr(config, "STT_PROMPT", "")
+
+    block = moods.format_datetime_block()
+    assert "[CURRENT DATE AND TIME:" in block
+    assert "(UTC)" in block
+    assert "Always reply in English" in block
+    assert "English" in stt._get_stt_system_prompt()
+
+    bg_dir = tmp_path / "bgs"
+    bg_dir.mkdir()
+    for name in ("cozy_sleepy.jpg", "morning_cafe.jpg", "sunset_rooftop.jpg", "bedroom_night.jpg"):
+        (bg_dir / name).write_bytes(b"img")
+
+    monkeypatch.setattr(config, "MORNING_START_HOUR", 8)
+    monkeypatch.setattr(config, "SUNSET_START_HOUR", 18)
+    monkeypatch.setattr(config, "NIGHT_START_HOUR", 22)
+    monkeypatch.setattr(moods, "get_active_super_special_day", lambda _dt=None: None)
+    monkeypatch.setattr(backgrounds, "get_active_super_special_day", lambda _dt=None: None)
+
+    dt_morning = datetime(2026, 5, 12, 9, 0, tzinfo=ZoneInfo("UTC"))
+    assert backgrounds.pick_occasion_background(dt_morning, bg_dir=bg_dir).endswith("morning_cafe.jpg")
+    dt_sunset = datetime(2026, 5, 12, 19, 0, tzinfo=ZoneInfo("UTC"))
+    assert backgrounds.pick_occasion_background(dt_sunset, bg_dir=bg_dir).endswith("sunset_rooftop.jpg")
+

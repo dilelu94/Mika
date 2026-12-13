@@ -96,7 +96,12 @@ Toda la configuración vive en `.env` (ver [.env.example](.env.example)). Las se
 | `IGNORE_USER_IDS` | IDs de usuarios a ignorar en voz y chat (ej. bots de música). | *(vacío)* |
 | `TRANSCRIPT_CHANNEL_NAME` | Canal de texto opcional para publicar transcripciones de voz. | *(vacío)* |
 | `IDLE_LEAVE_SECONDS` | Segundos sin humanos en voz antes de desconectarse (`0` = inmediato). | `60` |
-| `TIMEZONE` | Zona horaria para contexto temporal y horarios. | `America/Argentina/Buenos_Aires` |
+| `TIMEZONE` | Zona horaria para contexto temporal y horarios (ej. `America/Argentina/Buenos_Aires`, `UTC`, `America/New_York`). | `America/Argentina/Buenos_Aires` |
+| `LANGUAGE` | Idioma principal (`es`, `en`, `pt`, `fr`, `de`, etc.). Ajusta idioma de respuesta, fecha/hora y default de TTS/STT. | `es` |
+| `TTS_LANG` / `STT_LANG` | Idioma específico para Phonon TTS y transcripción STT (si se dejan vacíos heredan `LANGUAGE`). | *(hereda `LANGUAGE`)* |
+| `STT_PROMPT` / `PHONON_MODEL_URI` | Instrucción custom para STT y checkpoint Phonon opcional. | *(auto)* |
+| `SYNC_DISCORD_PROFILE` | Sincroniza apodo del servidor y foto de perfil de Discord al cambiar de personaje. | `true` |
+| `SLEEP_START_HOUR` / `MORNING_START_HOUR` / `SUNSET_START_HOUR` / `NIGHT_START_HOUR` | Horarios (0–23h) para los fondos dinámicos automáticos por momento del día. | `2` / `6` / `17` / `21` |
 
 ### 2. API Keys y Modelos (Gemini por defecto o cualquier API compatible)
 | Variable | Descripción | Default |

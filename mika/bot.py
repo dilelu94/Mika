@@ -167,7 +167,7 @@ class MikaRuntime:
         cfg = persona_manager.get(persona_id)
         if guild_id:
             guild = self.client.get_guild(guild_id)
-            if guild is not None and getattr(guild, "me", None) is not None:
+            if config.SYNC_DISCORD_PROFILE and guild is not None and getattr(guild, "me", None) is not None:
                 try:
                     await guild.me.edit(nick=cfg.display_name)
                 except Exception as e:
@@ -179,7 +179,7 @@ class MikaRuntime:
                     if os.path.isfile(atlas):
                         await cam_mod.start_camera(vc, atlas, mode="face", fps=config.CAMERA_FACE_FPS)
 
-        if getattr(self, "_last_profile_avatar", None) != cfg.id:
+        if config.SYNC_DISCORD_PROFILE and getattr(self, "_last_profile_avatar", None) != cfg.id:
             for ext in ("png", "jpg", "jpeg", "webp"):
                 av_path = config.ASSETS_DIR / "avatars" / f"{cfg.id}.{ext}"
                 if av_path.is_file():
