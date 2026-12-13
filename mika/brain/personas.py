@@ -27,7 +27,6 @@ class PersonaConfig:
     default_prompt: str
     prompt_file: str
     voice: str
-    piper_voice: str
     use_indio_mic_filter: bool
     wake_words: tuple[str, ...]
     wake_onnx_path: str
@@ -75,7 +74,6 @@ def _builtin_defaults() -> dict[str, PersonaConfig]:
             default_prompt=MIKA_SYSTEM_PROMPT,
             prompt_file=config.MIKA_PROMPT_FILE,
             voice=config.MIKA_VOICE,
-            piper_voice=config.MIKA_PIPER_VOICE,
             use_indio_mic_filter=False,
             wake_words=tuple(w.lower() for w in config.MIKA_WAKE_WORDS),
             wake_onnx_path=config.MIKA_WAKE_ONNX,
@@ -93,7 +91,6 @@ def _builtin_defaults() -> dict[str, PersonaConfig]:
             default_prompt=INDIO_SYSTEM_PROMPT,
             prompt_file=config.INDIO_PROMPT_FILE,
             voice=config.INDIO_VOICE,
-            piper_voice=config.INDIO_PIPER_VOICE,
             use_indio_mic_filter=True,
             wake_words=tuple(w.lower() for w in config.INDIO_WAKE_WORDS),
             wake_onnx_path=config.INDIO_WAKE_ONNX,
@@ -118,7 +115,6 @@ def _load_character_json(path: Path) -> Optional[PersonaConfig]:
         wakes_raw = raw.get("wake_words") or [cid]
         wakes = tuple(str(w).strip().lower() for w in wakes_raw if str(w).strip())
         prompt_file = config.resolve_path(str(raw.get("prompt_file") or f"prompts/{cid}.md"))
-        piper = config.resolve_path(str(raw.get("piper_voice") or config.MIKA_PIPER_VOICE))
         wake_onnx = config.resolve_path(str(raw.get("wake_onnx_path") or ""))
         garabato = config.resolve_path(str(raw.get("garabato_atlas_path") or ""))
         video = config.resolve_path(str(raw.get("video_atlas_path") or ""))
@@ -131,7 +127,6 @@ def _load_character_json(path: Path) -> Optional[PersonaConfig]:
             default_prompt=f"Sos {display}, un companion interactivo en Discord.",
             prompt_file=prompt_file,
             voice=voice,
-            piper_voice=piper,
             use_indio_mic_filter=bool(raw.get("use_indio_mic_filter", False)),
             wake_words=wakes,
             wake_onnx_path=wake_onnx,
@@ -166,7 +161,6 @@ def build_personas(characters_dir: Optional[Path] = None) -> dict[str, PersonaCo
                     default_prompt=base.default_prompt,
                     prompt_file=base.prompt_file or loaded.prompt_file,
                     voice=base.voice or loaded.voice,
-                    piper_voice=base.piper_voice or loaded.piper_voice,
                     use_indio_mic_filter=loaded.use_indio_mic_filter,
                     wake_words=base.wake_words or loaded.wake_words,
                     wake_onnx_path=base.wake_onnx_path or loaded.wake_onnx_path,

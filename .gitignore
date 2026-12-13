@@ -20,8 +20,6 @@ data/sensitivity_preset.json
 # Large binary models & camera atlases (kept locally, not committed to git)
 data/camera/*.npz
 data/camera/*.mp4
-data/piper_voices/*.onnx
-data/piper_voices/*.onnx.json
 data/*.safetensors
 assets/wakeword/*.onnx
 

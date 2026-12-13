@@ -1,4 +1,4 @@
-"""Multi-persona TTS engine (Phonon `ptts` + Piper fallback + FFmpeg voice effects)."""
+"""Phonon (`ptts`) multi-persona TTS engine + FFmpeg voice effects."""
 
 from __future__ import annotations
 
@@ -9,7 +9,6 @@ import re
 import shutil
 import subprocess
 import tempfile
-from pathlib import Path
 from typing import Optional
 
 from mika import config
@@ -56,10 +55,6 @@ def _find_ptts_binary() -> Optional[str]:
     return shutil.which("ptts")
 
 
-def _find_piper_binary() -> Optional[str]:
-    return shutil.which("piper")
-
-
 def _apply_ffmpeg_filter(in_wav: str, out_wav: str, filter_str: str) -> str:
     if not filter_str:
         return in_wav
@@ -82,6 +77,7 @@ def _apply_ffmpeg_filter(in_wav: str, out_wav: str, filter_str: str) -> str:
 def _synthesize_phonon_sync(text: str, voice: str, out_wav: str, is_indio: bool) -> bool:
     ptts_bin = _find_ptts_binary()
     if not ptts_bin:
+        log.warning("Phonon `ptts` binary not found in PATH or data/bin/ptts.")
         return False
     voice_arg = config.resolve_path(voice) if voice.endswith(".safetensors") else voice
     cmd = [
@@ -103,41 +99,8 @@ def _synthesize_phonon_sync(text: str, voice: str, out_wav: str, is_indio: bool)
         return False
 
 
-def _synthesize_piper_sync(text: str, model_path: str, out_wav: str) -> bool:
-    piper_bin = _find_piper_binary()
-    if not model_path or not os.path.isfile(model_path):
-        return False
-
-    if piper_bin:
-        cmd = [
-            piper_bin,
-            "--model", model_path,
-            "--output_file", out_wav,
-            "--noise-scale", "0.75",
-            "--noise-w", "0.85",
-        ]
-        try:
-            res = subprocess.run(cmd, input=text.encode("utf-8"), capture_output=True, timeout=30)
-            return res.returncode == 0 and os.path.isfile(out_wav) and os.path.getsize(out_wav) > 100
-        except Exception as e:
-            log.warning("Piper CLI failed: %s", e)
-
-    # Python piper-tts module fallback
-    try:
-        import wave
-        from piper.voice import PiperVoice  # type: ignore
-
-        voice = PiperVoice.load(model_path)
-        with wave.open(out_wav, "wb") as wf:
-            voice.synthesize(text, wf)
-        return os.path.isfile(out_wav) and os.path.getsize(out_wav) > 100
-    except Exception as e:
-        log.warning("Piper Python fallback failed: %s", e)
-        return False
-
-
 def synthesize_sync(text: str, persona: PersonaConfig, effect: str = "normal") -> Optional[str]:
-    """Synchronously generate a WAV file for `persona` with optional FFmpeg voice effect."""
+    """Synchronously generate a Phonon WAV file for `persona` with optional FFmpeg voice effect."""
     clean = (text or "").strip()
     if not clean:
         return None
@@ -145,8 +108,6 @@ def synthesize_sync(text: str, persona: PersonaConfig, effect: str = "normal") -
     os.close(fd)
 
     ok = _synthesize_phonon_sync(clean, persona.voice, raw_wav, is_indio=(persona.id == "indio"))
-    if not ok:
-        ok = _synthesize_piper_sync(clean, persona.piper_voice, raw_wav)
     if not ok:
         try:
             os.remove(raw_wav)

@@ -10,7 +10,7 @@ Companion interactivo standalone para Discord que combina voz E2EE, cámara con 
 
 | Pilar | Subsistemas | Módulos |
 | :--- | :--- | :--- |
-| **Media** | Emisión **GoLive** (YouTube vía `yt-dlp`, IPTV/M3U8, URLs directas), síntesis TTS multi-voz (**Phonon** + fallback **Piper**), efectos de audio FFmpeg y pistas ASMR. | `mika/golive/streamer.py`, `mika/tts/engine.py`, `mika/proactive/asmr.py` |
+| **Media** | Emisión **GoLive** (YouTube vía `yt-dlp`, IPTV/M3U8, URLs directas), síntesis TTS multi-voz (**Phonon**), efectos de audio FFmpeg y pistas ASMR. | `mika/golive/streamer.py`, `mika/tts/engine.py`, `mika/proactive/asmr.py` |
 | **Interaction** | Recepción de voz **DAVE E2EE** (`discord-ext-voice-recv` + `libdave`), detección por wake-word dual (`vad_stt` y `openWakeWord` `.onnx`), STT configurable (**Gemini Flash-Lite** por defecto o cualquier endpoint compatible), chat, menciones y DMs. | `mika/bot.py`, `mika/voice/` |
 | **Knowledge** | Memoria a corto y largo plazo desde cero (`datos_confirmados`, `gustos`, `notes`), detección de contradicciones, aprendizaje dinámico de usuarios/apodos, planificador de preguntas, galería de imágenes por DM y estados de ánimo. | `mika/brain/` |
 | **Avatar** | Cámara self-video H.264 con lip-sync en tiempo real, parpadeo procedimental, expresiones (`neutral`, `feliz`, `enojado`, `triste`, `sassy`), soporte de **fondo dinámico** en vivo y doble persona (`mika` ↔ `indio`). | `mika/golive/camera.py`, `mika/golive/camera_face.py`, `mika/golive/watcher.py` |
@@ -23,7 +23,7 @@ Companion interactivo standalone para Discord que combina voz E2EE, cámara con 
 - **FFmpeg** instalado en el sistema (`ffmpeg` en `PATH`) con soporte `libx264` (o `h264_nvenc` / `h264_vaapi` / `libopenh264`).
 - **Consumo de recursos**:
   - **En reposo (voz E2EE + chat + wake-word)**: ~250–450 MB de RAM.
-  - **Picos en uso activo (TTS Phonon/Piper + cámara lip-sync + FFmpeg GoLive)**: ~0.7–1.5 GB de RAM.
+  - **Picos en uso activo (TTS Phonon + cámara lip-sync + FFmpeg GoLive)**: ~0.7–1.5 GB de RAM.
   - Corre cómodamente en cualquier **VPS/mini-PC Linux con 2 GB+ de RAM** o en una VM gratuita **Oracle Cloud Infrastructure (OCI) Always Free** (por ejemplo Ampere ARM `A1.Flex` de 1–2 OCPU y 4–12 GB de RAM, Ubuntu 22.04+ `aarch64`, sobrando la mayor parte de la memoria).
 - Un **token de cuenta de usuario de Discord** (las cuentas bot estándar no pueden recibir audio E2EE ni transmitir cámara/GoLive).
 - Una **API key de Gemini** (`GEMINI_API_KEYS`) por defecto, **o cualquier API compatible con OpenAI** (`LLM_PROVIDER=openai` + `LLM_BASE_URL` para OpenAI, OpenRouter, DeepSeek, Ollama local, etc.).
@@ -48,7 +48,7 @@ Mika/
 │   ├── relay.py                 # Selector Web y API HTTP local (127.0.0.1:8081)
 │   ├── brain/                   # Personas, orquestador, herramientas, memoria, moods, imágenes DM
 │   ├── voice/                   # DAVE E2EE, RTCP filter, sinks duales (OWW/VAD), STT, wake_text
-│   ├── tts/                     # Motor Phonon/Piper, filtros FFmpeg y streaming split
+│   ├── tts/                     # Motor Phonon, filtros FFmpeg y streaming split
 │   ├── golive/                  # Cámara lip-sync, fondos dinámicos, watcher, streamer GoLive y worker
 │   └── proactive/               # Reproducción de pistas ASMR
 ├── scripts/
@@ -114,11 +114,9 @@ Toda la configuración vive en `.env` (ver [.env.example](.env.example)). Las se
 | `WAKE_OWW_THRESHOLD` | Umbral de disparo de openWakeWord (`0.0`–`1.0`). | `0.70` |
 | `MIKA_WAKE_WORDS` | Frases de activación para Mika (separadas por coma). | `mika,che mika,hey mika,mica,che mica,oye mika` |
 | `MIKA_VOICE` | Voz Phonon de catálogo (`Lucía-Sol`, `Rebeca`, etc.) o ruta a `.safetensors`. | `Lucía-Sol` |
-| `MIKA_PIPER_VOICE` | Modelo Piper local usado como fallback para Mika. | `data/piper_voices/es_AR-daniela-high.onnx` |
 | `INDIO_WAKE_WORDS` | Frases de activación para el modo Indio. | `che indio,chendio,cheño,che india` |
 | `INDIO_WAKE_ONNX` | Modelo ONNX de wake-word para Indio. | `assets/wakeword/che_indio.onnx` |
 | `INDIO_VOICE` | Voz Phonon del Indio. | `data/indio.safetensors` |
-| `INDIO_PIPER_VOICE` | Modelo Piper fallback para Indio. | `data/piper_voices/es_ES-davefx-medium.onnx` |
 
 ### 4. Cámara y Fondo Dinámico
 | Variable | Descripción | Default |
@@ -248,22 +246,16 @@ INDIO_PROMPT_FILE=prompts/mi_version_masculina.md
   MIKA_VOICE=Lucía-Sol
   ```
 
-### Opciones de voz disponibles y cómo elegirlas
-Por defecto, **Mika** usa **`Lucía-Sol`** (voz femenina de catálogo de Phonon `phonon-40m-es`, sin filtro de micrófono) y **`es_AR-daniela-high.onnx`** (voz femenina argentina de Piper) como respaldo offline.
+### Opciones de voz (100% Phonon) y ejemplos de audio
+Por defecto, **Mika** usa **`Lucía-Sol`** (voz femenina del catálogo `gradium/phonon-40m-es`, sin filtro de micrófono). Podés cambiarla en `.env` (`MIKA_VOICE`) o en `characters/<id>.json` (`"voice"`):
 
-Podés cambiar la voz editando `MIKA_VOICE` / `MIKA_PIPER_VOICE` en `.env` (o `"voice"` / `"piper_voice"` en `characters/<id>.json`):
-
-| Opción | Motor | Descripción | Cómo configurarla |
+| Opción | Descripción | Ejemplo de audio | Cómo configurarla |
 | :--- | :--- | :--- | :--- |
-| `Lucía-Sol` *(default)* | Phonon | Voz femenina clara en español | `MIKA_VOICE=Lucía-Sol` |
-| `Rebeca` | Phonon | Voz femenina alternativa del catálogo | `MIKA_VOICE=Rebeca` |
-| `Svea` | Phonon | Voz femenina suave del catálogo | `MIKA_VOICE=Svea` |
-| `data/indio.safetensors` | Phonon | Voz clonada masculina del Indio | `INDIO_VOICE=data/indio.safetensors` |
-| Archivo `.safetensors` propio | Phonon | Cualquier voz clonada que agregues | `MIKA_VOICE=data/mi_voz.safetensors` |
-| `data/piper_voices/es_AR-daniela-high.onnx` | Piper | Voz femenina argentina (offline) | `MIKA_PIPER_VOICE=data/piper_voices/es_AR-daniela-high.onnx` |
-| `data/piper_voices/es_ES-davefx-medium.onnx` | Piper | Voz masculina española (offline) | `INDIO_PIPER_VOICE=data/piper_voices/es_ES-davefx-medium.onnx` |
-
-*(Si `ptts` no está instalado o falla, el motor cae automáticamente al modelo Piper configurado en `MIKA_PIPER_VOICE` / `INDIO_PIPER_VOICE`.)*
+| `Lucía-Sol` *(default)* | Voz femenina clara en español | [mika_lucia_sol.wav](assets/demo/voices/mika_lucia_sol.wav) | `MIKA_VOICE=Lucía-Sol` |
+| `Rebeca` | Voz femenina alternativa | [mika_rebeca.wav](assets/demo/voices/mika_rebeca.wav) | `MIKA_VOICE=Rebeca` |
+| `Svea` | Voz femenina suave | [mika_svea.wav](assets/demo/voices/mika_svea.wav) | `MIKA_VOICE=Svea` |
+| `data/indio.safetensors` | Voz clonada del Indio | [indio_phonon.wav](assets/demo/voices/indio_phonon.wav) | `INDIO_VOICE=data/indio.safetensors` |
+| Archivo `.safetensors` propio | Cualquier voz clonada | — | `MIKA_VOICE=data/mi_voz.safetensors` |
 
 ---
 
@@ -280,7 +272,6 @@ M.I.K.A. descubre automáticamente todos los personajes definidos en `characters
      "description": "Streamer gamer energética.",
      "prompt_file": "prompts/hana.md",
      "voice": "Rebeca",
-     "piper_voice": "data/piper_voices/es_AR-daniela-high.onnx",
      "use_indio_mic_filter": false,
      "wake_words": ["hana", "che hana"],
      "wake_onnx_path": "",
@@ -338,7 +329,7 @@ Si querés que Mika también use detección local en CPU por **openWakeWord (`.o
      --phrases "ey mika,hey mika,che mika,mika" \
      --out assets/wakeword/che_mika.onnx
    ```
-   El script combina tus grabaciones con voces sintéticas de Piper + ruido/pitch augmentation, extrae los embeddings `(16, 96)` usando `melspectrogram.onnx` y `embedding_model.onnx`, y exporta `assets/wakeword/che_mika.onnx`.
+   El script combina tus grabaciones con voces sintéticas de Phonon + ruido/pitch augmentation, extrae los embeddings `(16, 96)` usando `melspectrogram.onnx` y `embedding_model.onnx`, y exporta `assets/wakeword/che_mika.onnx`.
 3. Activá el modelo en `.env`:
    ```env
    MIKA_WAKE_ONNX=assets/wakeword/che_mika.onnx

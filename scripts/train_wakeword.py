@@ -81,30 +81,25 @@ def _load_wav_16k_int16(path: Path) -> np.ndarray:
     return pcm
 
 
-def _synth_piper(text: str, model_path: Path, out_wav: Path, length_scale: float = 1.0) -> bool:
-    piper_bin = shutil.which("piper")
-    if piper_bin:
-        res = subprocess.run(
-            [
-                piper_bin,
-                "--model", str(model_path),
-                "--output_file", str(out_wav),
-                "--length_scale", f"{length_scale:.2f}",
-                "--noise_scale", "0.75",
-            ],
-            input=text.encode("utf-8"),
-            capture_output=True,
-        )
-        return res.returncode == 0 and out_wav.is_file()
-    try:
-        from piper.voice import PiperVoice  # type: ignore
+def _synth_phonon(text: str, voice: str, out_wav: Path) -> bool:
+    from mika.tts.engine import PHONON_MODEL_URI, _find_ptts_binary
 
-        voice = PiperVoice.load(str(model_path))
-        with wave.open(str(out_wav), "wb") as wf:
-            voice.synthesize(text, wf)
-        return out_wav.is_file()
-    except Exception:
+    ptts_bin = _find_ptts_binary()
+    if not ptts_bin:
         return False
+    res = subprocess.run(
+        [
+            ptts_bin,
+            "--model", PHONON_MODEL_URI,
+            "--lang", "es",
+            "--quant", "q8",
+            "--voice", voice,
+            "--output", str(out_wav),
+            text,
+        ],
+        capture_output=True,
+    )
+    return res.returncode == 0 and out_wav.is_file()
 
 
 def _augment_pcm(pcm: np.ndarray, rng: random.Random) -> np.ndarray:
@@ -156,7 +151,10 @@ def train(args: argparse.Namespace) -> None:
     mel_in = mel_sess.get_inputs()[0].name
     emb_in = emb_sess.get_inputs()[0].name
 
-    piper_models = sorted((REPO_ROOT / "data" / "piper_voices").glob("*.onnx"))
+    phonon_voices = ["Lucía-Sol", "Rebeca", "Svea"]
+    indio_st = REPO_ROOT / "data" / "indio.safetensors"
+    if indio_st.is_file():
+        phonon_voices.append(str(indio_st))
     phrases = [p.strip() for p in args.phrases.split(",") if p.strip()]
     rng = random.Random(42)
 
@@ -171,40 +169,36 @@ def train(args: argparse.Namespace) -> None:
                 pcm = _load_wav_16k_int16(wav_p)
                 wins = _extract_windows(pcm, mel_sess, emb_sess, mel_in, emb_in)
                 if label == 1.0 and wins:
-                    # Take peak-energy windows near phrase end
                     X_list.extend(wins[-3:])
                     y_list.extend([1.0] * len(wins[-3:]))
                 else:
                     X_list.extend(wins)
                     y_list.extend([label] * len(wins))
 
-    # 2. Synthetic Piper samples + augmentation
-    if piper_models:
-        with tempfile.TemporaryDirectory() as td:
-            for model_p in piper_models:
-                for phrase in phrases:
-                    for ls in (0.88, 1.0, 1.15):
-                        wav_out = Path(td) / "pos.wav"
-                        if _synth_piper(phrase, model_p, wav_out, length_scale=ls):
-                            base_pcm = _load_wav_16k_int16(wav_out)
-                            for _ in range(args.aug_per_clip):
-                                aug = _augment_pcm(base_pcm, rng)
-                                wins = _extract_windows(aug, mel_sess, emb_sess, mel_in, emb_in)
-                                if wins:
-                                    # End of phrase is where the wake detector fires
-                                    pick = wins[max(0, len(wins) - 4) :]
-                                    X_list.extend(pick)
-                                    y_list.extend([1.0] * len(pick))
+    # 2. Synthetic Phonon samples + augmentation
+    with tempfile.TemporaryDirectory() as td:
+        for voice_id in phonon_voices:
+            for phrase in phrases:
+                wav_out = Path(td) / "pos.wav"
+                if _synth_phonon(phrase, voice_id, wav_out):
+                    base_pcm = _load_wav_16k_int16(wav_out)
+                    for _ in range(args.aug_per_clip):
+                        aug = _augment_pcm(base_pcm, rng)
+                        wins = _extract_windows(aug, mel_sess, emb_sess, mel_in, emb_in)
+                        if wins:
+                            pick = wins[max(0, len(wins) - 4) :]
+                            X_list.extend(pick)
+                            y_list.extend([1.0] * len(pick))
 
-                for neg in DEFAULT_NEGATIVES:
-                    wav_out = Path(td) / "neg.wav"
-                    if _synth_piper(neg, model_p, wav_out, length_scale=1.0):
-                        base_pcm = _load_wav_16k_int16(wav_out)
-                        for _ in range(max(1, args.aug_per_clip // 2)):
-                            aug = _augment_pcm(base_pcm, rng)
-                            wins = _extract_windows(aug, mel_sess, emb_sess, mel_in, emb_in)
-                            X_list.extend(wins)
-                            y_list.extend([0.0] * len(wins))
+            for neg in DEFAULT_NEGATIVES:
+                wav_out = Path(td) / "neg.wav"
+                if _synth_phonon(neg, voice_id, wav_out):
+                    base_pcm = _load_wav_16k_int16(wav_out)
+                    for _ in range(max(1, args.aug_per_clip // 2)):
+                        aug = _augment_pcm(base_pcm, rng)
+                        wins = _extract_windows(aug, mel_sess, emb_sess, mel_in, emb_in)
+                        X_list.extend(wins)
+                        y_list.extend([0.0] * len(wins))
 
     # Pure silence / white-noise negatives
     for _ in range(40):
@@ -214,7 +208,7 @@ def train(args: argparse.Namespace) -> None:
         y_list.extend([0.0] * len(wins))
 
     if not X_list or sum(1 for y in y_list if y > 0.5) < 5:
-        raise SystemExit("Not enough positive samples. Add WAVs to data/wake_samples/positive/ or Piper models.")
+        raise SystemExit("Not enough positive samples. Add WAVs to data/wake_samples/positive/ or install `ptts`.")
 
     X = torch.tensor(np.stack(X_list), dtype=torch.float32)  # (N, 16, 96)
     y = torch.tensor(y_list, dtype=torch.float32)[:, None]
