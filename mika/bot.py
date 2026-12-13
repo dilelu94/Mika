@@ -343,13 +343,11 @@ class MikaRuntime:
 
         persona = persona_manager.active
         if not via_oww:
-            # In vad_stt mode, require wake word match (also accept switching directly to other persona)
-            all_wakes = list(persona.wake_words) + [
-                w for pid in persona_manager.list_personas() for w in persona_manager.get(pid).wake_words
-            ]
-            if not matches_wake_word(text, all_wakes):
+            # In vad_stt mode, require wake word match for the currently active persona only
+            active_wakes = list(persona.wake_words)
+            if not matches_wake_word(text, active_wakes):
                 return
-            text = trim_to_wake_word(text, all_wakes)
+            text = trim_to_wake_word(text, active_wakes)
 
         if config.WAKE_SOUND_PATH and os.path.isfile(config.WAKE_SOUND_PATH):
             asyncio.create_task(
@@ -511,10 +509,8 @@ class MikaRuntime:
                 and message.reference.resolved.author.id == self.client.user.id
             )
             mentioned = self.client.user in (message.mentions or [])
-            all_wakes = [
-                w for pid in persona_manager.list_personas() for w in persona_manager.get(pid).wake_words
-            ]
-            if not (is_reply_to_me or mentioned or matches_wake_word(content, all_wakes)):
+            active_wakes = list(persona_manager.active.wake_words)
+            if not (is_reply_to_me or mentioned or matches_wake_word(content, active_wakes)):
                 return
 
         gid = message.guild.id if message.guild else 0
