@@ -75,7 +75,7 @@ def _builtin_defaults() -> dict[str, PersonaConfig]:
             prompt_file=config.MIKA_PROMPT_FILE,
             voice=config.MIKA_VOICE,
             use_indio_mic_filter=False,
-            wake_words=tuple(w.lower() for w in config.MIKA_WAKE_WORDS),
+            wake_words=tuple(dict.fromkeys([config.MIKA_NAME.lower()] + [w.lower() for w in config.MIKA_WAKE_WORDS])),
             wake_onnx_path=config.MIKA_WAKE_ONNX,
             default_camera_model=config.MIKA_CAMERA_MODEL,
             garabato_atlas_path=config.MIKA_CAMERA_ATLAS,
@@ -92,7 +92,7 @@ def _builtin_defaults() -> dict[str, PersonaConfig]:
             prompt_file=config.INDIO_PROMPT_FILE,
             voice=config.INDIO_VOICE,
             use_indio_mic_filter=True,
-            wake_words=tuple(w.lower() for w in config.INDIO_WAKE_WORDS),
+            wake_words=tuple(dict.fromkeys([config.INDIO_NAME.lower()] + [w.lower() for w in config.INDIO_WAKE_WORDS])),
             wake_onnx_path=config.INDIO_WAKE_ONNX,
             default_camera_model=config.INDIO_CAMERA_MODEL,
             garabato_atlas_path=config.INDIO_CAMERA_ATLAS,
@@ -112,8 +112,13 @@ def _load_character_json(path: Path) -> Optional[PersonaConfig]:
         if not cid:
             return None
         display = str(raw.get("display_name") or cid.title()).strip()
-        wakes_raw = raw.get("wake_words") or [cid]
-        wakes = tuple(str(w).strip().lower() for w in wakes_raw if str(w).strip())
+        wakes_raw = list(raw.get("wake_words") or [])
+        wakes = tuple(
+            dict.fromkeys(
+                [cid, display.lower()]
+                + [str(w).strip().lower() for w in wakes_raw if str(w).strip()]
+            )
+        )
         prompt_file = config.resolve_path(str(raw.get("prompt_file") or f"prompts/{cid}.md"))
         wake_onnx = config.resolve_path(str(raw.get("wake_onnx_path") or ""))
         garabato = config.resolve_path(str(raw.get("garabato_atlas_path") or ""))

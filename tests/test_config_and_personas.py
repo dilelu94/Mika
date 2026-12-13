@@ -90,3 +90,23 @@ def test_configurable_language_timezone_and_schedule_hours(monkeypatch, tmp_path
     dt_sunset = datetime(2026, 5, 12, 19, 0, tzinfo=ZoneInfo("UTC"))
     assert backgrounds.pick_occasion_background(dt_sunset, bg_dir=bg_dir).endswith("sunset_rooftop.jpg")
 
+
+def test_custom_character_auto_includes_avatar_name_in_wake_words(tmp_path: Path) -> None:
+    import json
+    from mika.voice.wake_text import matches_wake_word
+
+    chars_dir = tmp_path / "chars"
+    chars_dir.mkdir()
+    (chars_dir / "hana.json").write_text(
+        json.dumps({"id": "hana", "display_name": "Hana", "wake_words": []}),
+        encoding="utf-8",
+    )
+
+    mgr = PersonaManager(state_path=tmp_path / "state.json", characters_dir=chars_dir)
+    hana = mgr.get("hana")
+    assert "hana" in hana.wake_words
+    assert matches_wake_word("Hana, qué hora es?", hana.wake_words)
+    assert matches_wake_word("Mika, contá un chiste", mgr.get("mika").wake_words)
+    assert matches_wake_word("Indio, contá un chiste", mgr.get("indio").wake_words)
+
+
