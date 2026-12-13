@@ -4,16 +4,16 @@
   <img src="assets/demo/mika_preview.gif" alt="M.I.K.A. — Lip-sync, expresiones y fondos dinámicos en vivo" width="640" />
 </p>
 
-Companion interactivo standalone para Discord que combina voz E2EE, cámara con lip-sync en vivo, visión de streams/cámaras, memoria persistente y emisión GoLive en un único proceso userbot.
+Companion interactivo standalone para Discord que combina voz E2EE, cámara con lip-sync en vivo, **visión real de streams y cámaras de Discord en tiempo real** (algo único que no existe en ningún bot público hasta la fecha), memoria persistente y emisión GoLive en un único proceso userbot.
 
 ## Pilares de M.I.K.A.
 
 | Pilar | Subsistemas | Módulos |
 | :--- | :--- | :--- |
-| **Media** | Emisión **GoLive** (YouTube vía `yt-dlp`, IPTV/M3U8, URLs directas), síntesis TTS multi-voz (**Phonon**), efectos de audio FFmpeg y pistas ASMR. | `mika/golive/streamer.py`, `mika/tts/engine.py`, `mika/proactive/asmr.py` |
+| **Media** | Emisión **GoLive** (YouTube vía `yt-dlp`, IPTV/M3U8, URLs directas), **recepción y visión en vivo de streams de pantalla y cámaras** (`watch_stream` / `watch_camera` con descifrado DAVE E2EE + H.264/VP8 — único en Discord, ningún bot público lo soporta), síntesis TTS multi-voz (**Phonon**), efectos de audio FFmpeg y pistas ASMR. | `mika/golive/streamer.py`, `mika/golive/watcher.py`, `mika/tts/engine.py`, `mika/proactive/asmr.py` |
 | **Interaction** | Recepción de voz **DAVE E2EE** (`discord-ext-voice-recv` + `libdave`), detección por wake-word dual (`vad_stt` y `openWakeWord` `.onnx`), STT configurable (**Gemini Flash-Lite** por defecto o cualquier endpoint compatible), chat, menciones y DMs. | `mika/bot.py`, `mika/voice/` |
 | **Knowledge** | Memoria a corto y largo plazo desde cero (`datos_confirmados`, `gustos`, `notes`), detección de contradicciones, aprendizaje dinámico de usuarios/apodos, planificador de preguntas, galería de imágenes por DM y estados de ánimo. | `mika/brain/` |
-| **Avatar** | Cámara self-video H.264 con lip-sync en tiempo real, parpadeo procedimental, expresiones (`neutral`, `feliz`, `enojado`, `triste`, `sassy`), soporte de **fondo dinámico** en vivo y doble persona (`mika` ↔ `indio`). | `mika/golive/camera.py`, `mika/golive/camera_face.py`, `mika/golive/watcher.py` |
+| **Avatar** | Cámara self-video H.264 con lip-sync en tiempo real, parpadeo procedimental, expresiones (`neutral`, `feliz`, `enojado`, `triste`, `sassy`), soporte de **fondo dinámico** en vivo y doble persona (`mika` ↔ `indio`). | `mika/golive/camera.py`, `mika/golive/camera_face.py` |
 
 ---
 
