@@ -1,6 +1,10 @@
 # M.I.K.A. — Media, Interaction, Knowledge & Avatar
 
 <p align="center">
+  <strong>Español</strong> | <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
   <img src="assets/demo/mika_preview.gif" alt="M.I.K.A. — Lip-sync, expresiones y fondos dinámicos en vivo" width="640" />
 </p>
 
