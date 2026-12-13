@@ -252,6 +252,13 @@ Por defecto, **Mika** usa **`Lucía-Sol`** (voz femenina del catálogo `gradium/
 | Opción | Descripción | Ejemplo de audio | Cómo configurarla |
 | :--- | :--- | :--- | :--- |
 | `Lucía-Sol` *(default)* | Voz femenina clara en español | [mika_lucia_sol.wav](assets/demo/voices/mika_lucia_sol.wav) | `MIKA_VOICE=Lucía-Sol` |
+| `Candela` | Joven entusiasta y chispeante | [mika_candela.wav](assets/demo/voices/mika_candela.wav) | `MIKA_VOICE=Candela` |
+| `Noa` | Joven rápida, expresiva y coqueta | [mika_noa.wav](assets/demo/voices/mika_noa.wav) | `MIKA_VOICE=Noa` |
+| `Alba` | Dulce y expresiva, tono suave | [mika_alba.wav](assets/demo/voices/mika_alba.wav) | `MIKA_VOICE=Alba` |
+| `Ximena` | Expresiva y juguetona (es-MX) | [mika_ximena.wav](assets/demo/voices/mika_ximena.wav) | `MIKA_VOICE=Ximena` |
+| `Zoey` | Energía Gen Z juguetona | [mika_zoey.wav](assets/demo/voices/mika_zoey.wav) | `MIKA_VOICE=Zoey` |
+| `Coralie` | Aireada, dulce y rápida | [mika_coralie.wav](assets/demo/voices/mika_coralie.wav) | `MIKA_VOICE=Coralie` |
+| `Manuela-Lu` | Brillante, dulce y muy animada | [mika_manuela_lu.wav](assets/demo/voices/mika_manuela_lu.wav) | `MIKA_VOICE=Manuela-Lu` |
 | `Rebeca` | Voz femenina alternativa | [mika_rebeca.wav](assets/demo/voices/mika_rebeca.wav) | `MIKA_VOICE=Rebeca` |
 | `Svea` | Voz femenina suave | [mika_svea.wav](assets/demo/voices/mika_svea.wav) | `MIKA_VOICE=Svea` |
 | `data/indio.safetensors` | Voz clonada del Indio | [indio_phonon.wav](assets/demo/voices/indio_phonon.wav) | `INDIO_VOICE=data/indio.safetensors` |
