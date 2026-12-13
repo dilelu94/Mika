@@ -127,7 +127,7 @@ Toda la configuración vive en `.env` (ver [.env.example](.env.example)). Las se
 | `CAMERA_AUTO_ENABLED` | Prende la cámara automáticamente cuando otros prenden la suya. | `true` |
 | `CAMERA_AUTO_MIN_OTHERS` | Cantidad mínima de usuarios con cámara para auto-encendido. | `2` |
 | `MIKA_CAMERA_ATLAS` | Atlas `.npz` de Mika (soporta `fg_mask` transparente). | `data/camera/mika.npz` |
-| `CAMERA_BACKGROUND` | Fondo dinámico para atlas transparentes: ruta de imagen, color `#hex` o `gradient`. | `assets/camera/backgrounds/bedroom.jpg` |
+| `CAMERA_BACKGROUND` | Fondo dinámico para atlas transparentes: `auto`, nombre de imagen, ruta, `#hex` o `gradient`. | `auto` |
 | `INDIO_CAMERA_MODEL` | Modelo del Indio: `garabato` o `video` (LivePortrait). | `garabato` |
 | `CAMERA_FACE_FPS` | FPS del stream de cámara (`5`–`30`). | `25` |
 | `CAMERA_LIPSYNC_OFFSET_MS` | Ajuste fino de sincronización boca/audio en milisegundos. | `0` |
@@ -247,6 +247,23 @@ INDIO_PROMPT_FILE=prompts/mi_version_masculina.md
   MIKA_WAKE_WORDS=mika,che mika,hey mika
   MIKA_VOICE=Lucía-Sol
   ```
+
+### Opciones de voz disponibles y cómo elegirlas
+Por defecto, **Mika** usa **`Lucía-Sol`** (voz femenina de catálogo de Phonon `phonon-40m-es`, sin filtro de micrófono) y **`es_AR-daniela-high.onnx`** (voz femenina argentina de Piper) como respaldo offline.
+
+Podés cambiar la voz editando `MIKA_VOICE` / `MIKA_PIPER_VOICE` en `.env` (o `"voice"` / `"piper_voice"` en `characters/<id>.json`):
+
+| Opción | Motor | Descripción | Cómo configurarla |
+| :--- | :--- | :--- | :--- |
+| `Lucía-Sol` *(default)* | Phonon | Voz femenina clara en español | `MIKA_VOICE=Lucía-Sol` |
+| `Rebeca` | Phonon | Voz femenina alternativa del catálogo | `MIKA_VOICE=Rebeca` |
+| `Svea` | Phonon | Voz femenina suave del catálogo | `MIKA_VOICE=Svea` |
+| `data/indio.safetensors` | Phonon | Voz clonada masculina del Indio | `INDIO_VOICE=data/indio.safetensors` |
+| Archivo `.safetensors` propio | Phonon | Cualquier voz clonada que agregues | `MIKA_VOICE=data/mi_voz.safetensors` |
+| `data/piper_voices/es_AR-daniela-high.onnx` | Piper | Voz femenina argentina (offline) | `MIKA_PIPER_VOICE=data/piper_voices/es_AR-daniela-high.onnx` |
+| `data/piper_voices/es_ES-davefx-medium.onnx` | Piper | Voz masculina española (offline) | `INDIO_PIPER_VOICE=data/piper_voices/es_ES-davefx-medium.onnx` |
+
+*(Si `ptts` no está instalado o falla, el motor cae automáticamente al modelo Piper configurado en `MIKA_PIPER_VOICE` / `INDIO_PIPER_VOICE`.)*
 
 ---
 
