@@ -113,7 +113,7 @@ Toda la configuración vive en `.env` (ver [.env.example](.env.example)). Las se
 | `WAKE_MODE` | `auto` (usa `.onnx` si la persona tiene modelo; si no, `vad_stt`), `vad_stt` o `oww`. | `auto` |
 | `WAKE_OWW_THRESHOLD` | Umbral de disparo de openWakeWord (`0.0`–`1.0`). | `0.70` |
 | `MIKA_WAKE_WORDS` | Frases de activación para Mika (separadas por coma). | `mika,che mika,hey mika,mica,che mica,oye mika` |
-| `MIKA_VOICE` | Voz Phonon de catálogo (`Lucía-Sol`, `Rebeca`, etc.) o ruta a `.safetensors`. | `Lucía-Sol` |
+| `MIKA_VOICE` | Voz Phonon de catálogo (`Coralie`, `Ximena`, `Candela`, etc.) o ruta a `.safetensors`. | `Coralie` |
 | `INDIO_WAKE_WORDS` | Frases de activación para el modo Indio. | `che indio,chendio,cheño,che india` |
 | `INDIO_WAKE_ONNX` | Modelo ONNX de wake-word para Indio. | `assets/wakeword/che_indio.onnx` |
 | `INDIO_VOICE` | Voz Phonon del Indio. | `data/indio.safetensors` |
@@ -243,22 +243,22 @@ INDIO_PROMPT_FILE=prompts/mi_version_masculina.md
   ```env
   MIKA_NAME=Mika
   MIKA_WAKE_WORDS=mika,che mika,hey mika
-  MIKA_VOICE=Lucía-Sol
+  MIKA_VOICE=Coralie
   ```
 
 ### Opciones de voz (100% Phonon) y ejemplos de audio
-Por defecto, **Mika** usa **`Lucía-Sol`** (voz femenina del catálogo `gradium/phonon-40m-es`, sin filtro de micrófono). Podés cambiarla en `.env` (`MIKA_VOICE`) o en `characters/<id>.json` (`"voice"`):
+Por defecto, **Mika** usa **`Coralie`** (voz femenina joven, aireada y dulce del catálogo `gradium/phonon-40m-es`, sin filtro de micrófono). Podés cambiarla en `.env` (`MIKA_VOICE`) o en `characters/<id>.json` (`"voice"`):
 
 | Opción | Descripción | Ejemplo de audio | Cómo configurarla |
 | :--- | :--- | :--- | :--- |
-| `Lucía-Sol` *(default)* | Voz femenina clara en español | [mika_lucia_sol.wav](assets/demo/voices/mika_lucia_sol.wav) | `MIKA_VOICE=Lucía-Sol` |
+| `Coralie` *(default)* | Aireada, dulce y rápida | [mika_coralie.wav](assets/demo/voices/mika_coralie.wav) | `MIKA_VOICE=Coralie` |
+| `Ximena` | Expresiva y juguetona | [mika_ximena.wav](assets/demo/voices/mika_ximena.wav) | `MIKA_VOICE=Ximena` |
 | `Candela` | Joven entusiasta y chispeante | [mika_candela.wav](assets/demo/voices/mika_candela.wav) | `MIKA_VOICE=Candela` |
 | `Noa` | Joven rápida, expresiva y coqueta | [mika_noa.wav](assets/demo/voices/mika_noa.wav) | `MIKA_VOICE=Noa` |
 | `Alba` | Dulce y expresiva, tono suave | [mika_alba.wav](assets/demo/voices/mika_alba.wav) | `MIKA_VOICE=Alba` |
-| `Ximena` | Expresiva y juguetona (es-MX) | [mika_ximena.wav](assets/demo/voices/mika_ximena.wav) | `MIKA_VOICE=Ximena` |
 | `Zoey` | Energía Gen Z juguetona | [mika_zoey.wav](assets/demo/voices/mika_zoey.wav) | `MIKA_VOICE=Zoey` |
-| `Coralie` | Aireada, dulce y rápida | [mika_coralie.wav](assets/demo/voices/mika_coralie.wav) | `MIKA_VOICE=Coralie` |
 | `Manuela-Lu` | Brillante, dulce y muy animada | [mika_manuela_lu.wav](assets/demo/voices/mika_manuela_lu.wav) | `MIKA_VOICE=Manuela-Lu` |
+| `Lucía-Sol` | Voz femenina clara en español | [mika_lucia_sol.wav](assets/demo/voices/mika_lucia_sol.wav) | `MIKA_VOICE=Lucía-Sol` |
 | `Rebeca` | Voz femenina alternativa | [mika_rebeca.wav](assets/demo/voices/mika_rebeca.wav) | `MIKA_VOICE=Rebeca` |
 | `Svea` | Voz femenina suave | [mika_svea.wav](assets/demo/voices/mika_svea.wav) | `MIKA_VOICE=Svea` |
 | `data/indio.safetensors` | Voz clonada del Indio | [indio_phonon.wav](assets/demo/voices/indio_phonon.wav) | `INDIO_VOICE=data/indio.safetensors` |

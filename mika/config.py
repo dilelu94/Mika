@@ -121,7 +121,7 @@ MIKA_NAME = _env_str("MIKA_NAME", "Mika")
 MIKA_PROMPT_FILE = resolve_path(_env_str("MIKA_PROMPT_FILE", "prompts/mika.md"))
 MIKA_WAKE_WORDS = _env_str_list("MIKA_WAKE_WORDS", "mika,che mika,hey mika,mica,che mica,oye mika")
 MIKA_WAKE_ONNX = resolve_path(_env_str("MIKA_WAKE_ONNX"))
-MIKA_VOICE = _env_str("MIKA_VOICE", "Lucía-Sol")
+MIKA_VOICE = _env_str("MIKA_VOICE", "Coralie")
 
 INDIO_NAME = _env_str("INDIO_NAME", "Indio")
 INDIO_PROMPT_FILE = resolve_path(_env_str("INDIO_PROMPT_FILE", "prompts/indio.md"))

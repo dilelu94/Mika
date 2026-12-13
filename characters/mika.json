@@ -4,7 +4,7 @@
   "gender": "female",
   "description": "Chica anime de piel blanca y pelo negro lacio con flequillo.",
   "prompt_file": "prompts/mika.md",
-  "voice": "Lucía-Sol",
+  "voice": "Coralie",
   "use_indio_mic_filter": false,
   "wake_words": ["mika", "che mika", "hey mika", "mica", "che mica", "oye mika"],
   "wake_onnx_path": "",
